@@ -1,0 +1,24 @@
+{
+  "name": "suno-library-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "build": "vue-tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "framework7": "^9.2.0",
+    "framework7-vue": "^9.2.0",
+    "vue": "^3.5.40"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.4",
+    "typescript": "~5.9.3",
+    "vite": "^8.2.0",
+    "vue-tsc": "^3.1.2"
+  },
+  "packageManager": "pnpm@10.22.0"
+}

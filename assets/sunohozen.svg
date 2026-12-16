@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Sunohozen</title>
+  <defs>
+    <linearGradient id="edge" x2=".72" y2="1">
+      <stop stop-color="#fff"/><stop offset=".28" stop-color="#99eeff"/>
+      <stop offset=".54" stop-color="#226ac0"/><stop offset=".82" stop-color="#4575ee"/>
+      <stop offset="1" stop-color="#bcfaff"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".15" cy="0" r="1.2">
+      <stop stop-color="#b8faff"/><stop offset=".28" stop-color="#49b6ff"/>
+      <stop offset=".67" stop-color="#184295"/><stop offset=".88" stop-color="#111f62"/>
+      <stop offset="1" stop-color="#404dcf"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2=".35">
+      <stop stop-color="#b2ffff"/><stop offset=".45" stop-color="#37ccff"/>
+      <stop offset="1" stop-color="#7874ff"/>
+    </linearGradient>
+    <linearGradient id="note" x2=".24" y2="1">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#edffff"/><stop offset="1" stop-color="#9beaff"/>
+    </linearGradient>
+    <clipPath id="inside"><rect x="16" y="16" width="224" height="224" rx="59"/></clipPath>
+    <path id="music" d="M93 147V85Q93 72 105 69L180 51Q193 48 193 61V154C193 188 136 194 136 165Q136 143 174 140V92L112 107V163C112 198 54 204 54 174Q54 151 93 147Z"/>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="68" fill="url(#edge)"/>
+  <rect x="11" y="11" width="234" height="234" rx="64" fill="url(#glass)" stroke="#e0fbff" stroke-opacity=".65" stroke-width="2"/>
+  <g clip-path="url(#inside)">
+    <path fill="#081e66" opacity=".52" d="M0 93C84 163 145 73 256 105V256H0Z"/>
+    <path fill="url(#wave)" opacity=".68" d="M0 200C99 104 147 247 256 124V256H0Z"/>
+    <use href="#music" y="6" fill="#001a5b" opacity=".56"/>
+    <use href="#music" fill="url(#note)" stroke="#fff" stroke-width="2"/>
+    <path fill="url(#wave)" opacity=".48" d="M0 147C98 270 153 128 256 180V256H0Z"/>
+    <path fill="none" stroke="#c2ffff" stroke-width="2.5" opacity=".84" d="M0 147C98 270 153 128 256 180"/>
+    <path fill="#fff" opacity=".14" d="M0 138Q67 41 256 32V0H0Z"/>
+  </g>
+  <rect x="16" y="16" width="224" height="224" rx="59" fill="none" stroke="url(#edge)" stroke-width="3"/>
+  <path fill="none" stroke="white" stroke-linecap="round" stroke-width="5" d="M27 42Q45 13 80 13H105M203 236Q229 228 238 202"/>
+</svg>
