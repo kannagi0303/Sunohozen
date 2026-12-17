@@ -32,11 +32,42 @@ fn main() {
     let icon = out.join("sunohozen.ico");
     fs::write(&icon, ico).unwrap();
     let rc = out.join("brand.rc");
+    let version = env!("CARGO_PKG_VERSION");
+    let numeric = format!(
+        "{},{},{},0",
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        env!("CARGO_PKG_VERSION_MINOR"),
+        env!("CARGO_PKG_VERSION_PATCH")
+    );
+    let icon = icon.display().to_string().replace('\\', "/");
     fs::write(
         &rc,
         format!(
-            "#pragma code_page(65001)\n1 ICON \"{}\"\n",
-            icon.display().to_string().replace('\\', "/")
+            r#"#pragma code_page(65001)
+1 ICON "{icon}"
+1 VERSIONINFO
+FILEVERSION {numeric}
+PRODUCTVERSION {numeric}
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "ProductName", "Sunohozen\0"
+            VALUE "FileDescription", "Sunohozen music backup and archive\0"
+            VALUE "OriginalFilename", "Sunohozen.exe\0"
+            VALUE "FileVersion", "{version}\0"
+            VALUE "ProductVersion", "{version}\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
+"#
         ),
     )
     .unwrap();

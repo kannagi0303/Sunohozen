@@ -16,6 +16,8 @@ pub(super) fn clock(seconds: f64) -> String {
 }
 
 pub(super) struct Player {
+    pub(super) turntable: bool,
+    deck: super::turntable::Deck,
     queue: Queue,
     data: Option<Rc<Collection>>,
     audio: Option<Playback>,
@@ -48,6 +50,14 @@ impl Player {
         else {
             return;
         };
+        if self
+            .audio
+            .as_ref()
+            .is_some_and(|a| a.song == i && a.disconnected())
+        {
+            self.start_at(i, false, Some(time), w, cx);
+            return;
+        }
         if !self
             .audio
             .as_ref()
@@ -64,7 +74,7 @@ impl Player {
                     self.paused_at = None;
                     a.player.play()
                 }
-                Err(e) => w.push_notification(Notification::error(e), cx),
+                Err(e) => w.push_notification(Notification::error(language::notice(cx, &e)), cx),
             }
             cx.emit(PlayerEvent::Changed);
             cx.notify();
@@ -100,13 +110,8 @@ impl Player {
     pub(super) fn visible(&self) -> bool {
         self.audio.is_some() && !self.hidden
     }
-    pub(super) fn new(
-        data: Option<Rc<Collection>>,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
-        let level = data.as_ref().map_or(70, |d| d.config.volume).min(100);
-        let volume = cx.new(|_| SliderState::new().default_value(level as f32));
+    pub(super) fn new(window: &Window, cx: &mut Context<Self>) -> Self {
+        let volume = cx.new(|_| SliderState::new().default_value(70.));
         let progress = cx.new(|_| SliderState::new().step(0.01));
         cx.subscribe_in(
             &volume,
@@ -121,7 +126,7 @@ impl Player {
                     let mut settings = Settings::fallback(&data.root);
                     settings.volume = v.start().round() as u32;
                     if let Err(e) = settings.save("volume") {
-                        window.push_notification(Notification::error(e), cx);
+                        window.push_notification(Notification::error(language::notice(cx, &e)), cx);
                     }
                 }
                 cx.notify();
@@ -136,15 +141,17 @@ impl Player {
                 if let (Some(audio), SliderEvent::Release(v)) = (&this.audio, event)
                     && let Err(e) = audio.seek(audio.duration * v.start() as f64 / 100.)
                 {
-                    window.push_notification(Notification::error(e), cx);
+                    window.push_notification(Notification::error(language::notice(cx, &e)), cx);
                 }
                 cx.notify();
             },
         )
         .detach();
         Self {
+            turntable: false,
+            deck: Default::default(),
             queue: Queue::default(),
-            data,
+            data: None,
             audio: None,
             volume,
             progress,
@@ -154,7 +161,31 @@ impl Player {
             hidden: false,
         }
     }
+    pub(super) fn initial_settings(
+        &mut self,
+        settings: &Settings,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.turntable = settings.turntable;
+        self.volume.update(cx, |s, cx| {
+            s.set_value(settings.volume.min(100) as f32, w, cx)
+        });
+    }
+    pub(super) fn toggle_current(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        if let Some(a) = &self.audio {
+            self.toggle(a.song, w, cx)
+        }
+    }
     pub(super) fn toggle(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(a) = &self.audio
+            && a.song == i
+            && a.disconnected()
+        {
+            let resume = a.position();
+            self.start_at(i, false, Some(resume), window, cx);
+            return;
+        }
         if let Some(a) = &self.audio
             && a.song == i
             && !a.ended()
@@ -174,6 +205,16 @@ impl Player {
         self.start(i, true, window, cx)
     }
     fn start(&mut self, i: usize, remember: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.start_at(i, remember, None, window, cx)
+    }
+    fn start_at(
+        &mut self,
+        i: usize,
+        remember: bool,
+        seek: Option<f64>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(path) = self
             .data
             .as_ref()
@@ -181,7 +222,7 @@ impl Player {
         else {
             return;
         };
-        match Playback::start(i, path, self.volume.read(cx).value().start() / 100., None) {
+        match Playback::start(i, path, self.volume.read(cx).value().start() / 100., seek) {
             Ok(audio) => {
                 if let Some(data) = &self.data {
                     self.queue
@@ -193,7 +234,7 @@ impl Player {
                 cx.emit(PlayerEvent::Changed);
             }
             Err(e) => {
-                window.push_notification(Notification::error(e), cx);
+                window.push_notification(Notification::error(language::notice(cx, &e)), cx);
                 return;
             }
         }
@@ -208,6 +249,17 @@ impl Player {
                 if view
                     .update_in(cx, |this, window, cx| {
                         let Some(a) = &this.audio else { return false };
+                        if a.disconnected() {
+                            a.player.pause();
+                            this.paused_at = None;
+                            window.push_notification(
+                                Notification::error(language::notice(cx, "OutputLost")),
+                                cx,
+                            );
+                            cx.emit(PlayerEvent::Changed);
+                            cx.notify();
+                            return false;
+                        }
                         if a.ended() {
                             this.skip(false, true, window, cx);
                             cx.emit(PlayerEvent::Changed);
@@ -223,7 +275,11 @@ impl Player {
                             cx.emit(PlayerEvent::Changed);
                             cx.notify();
                         }
-                        if !this.seeking && !a.player.is_paused() && a.duration > 0. {
+                        if window.is_visible()
+                            && !this.seeking
+                            && !a.player.is_paused()
+                            && a.duration > 0.
+                        {
                             let pct = (100. * a.position() / a.duration).clamp(0., 100.) as f32;
                             this.progress
                                 .update(cx, |s, cx| s.set_value(pct, window, cx));
@@ -247,7 +303,7 @@ impl Player {
         };
         if previous && !a.ended() && a.position() > 3. {
             if let Err(e) = a.seek(0.) {
-                window.push_notification(Notification::error(e), cx);
+                window.push_notification(Notification::error(language::notice(cx, &e)), cx);
             }
             return;
         }
@@ -261,6 +317,9 @@ impl Player {
 }
 impl Render for Player {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if !self.turntable || self.audio.is_none() {
+            self.deck.clear(window);
+        }
         if self.hidden {
             return div();
         }
@@ -303,11 +362,29 @@ impl Render for Player {
             .child(
                 h_flex()
                     .gap(px(((width - 850.) / 40. + 8.).clamp(8., 12.)))
-                    .child(data.art(song, px(56.)))
+                    .child(if self.turntable {
+                        let cover = data.art(song, px(56.)).image(window, cx);
+                        let progress = if a.duration > 0. {
+                            (pos / a.duration) as f32
+                        } else {
+                            0.
+                        };
+                        self.deck
+                            .render(
+                                &song.uid,
+                                cover,
+                                !a.player.is_paused() && !a.ended(),
+                                progress,
+                                window,
+                            )
+                            .into_any_element()
+                    } else {
+                        data.art(song, px(56.)).into_any_element()
+                    })
                     .child(
                         v_flex()
                             .id("open-title")
-                            .cursor_pointer()
+                            .cursor_default()
                             .hover(|s| s.text_color(rgb(0x83c7ff)))
                             .on_click(cx.listener(move |_, _, _, cx| cx.emit(PlayerEvent::Open(i))))
                             .w(px((width * 0.17).clamp(140., 240.)))
@@ -316,7 +393,12 @@ impl Render for Player {
                             .line_height(px(20.))
                             .flex_shrink_0()
                             .min_w_0()
-                            .child(div().truncate().child(song.display_name().to_owned()))
+                            .child(shelf::clipped_title(
+                                song.display_name().to_owned(),
+                                px((width * 0.17).clamp(140., 240.)),
+                                px(16.),
+                                window,
+                            ))
                             .child(
                                 div().truncate().text_xs().child(
                                     song.date()
@@ -333,7 +415,9 @@ impl Render for Player {
                             .flex_none()
                             .child(
                                 material::action("prev", 36., 56., 34., false, cx)
-                                    .tooltip("上一首")
+                                    .accessibility_label(
+                                        lang(cx, "Player.Playback").text("Previous"),
+                                    )
                                     .icon(Icon::new(IconName::SkipBack))
                                     .on_click(
                                         cx.listener(|this, _, w, cx| this.skip(true, false, w, cx)),
@@ -370,7 +454,9 @@ impl Render for Player {
                                             .rounded(px(20.))
                                             .w(px(44.))
                                             .h(px(56.))
-                                            .tooltip("播放或暫停")
+                                            .accessibility_label(
+                                                lang(cx, "Player.Playback").text("Play or pause"),
+                                            )
                                             .child(
                                                 Icon::new(icon)
                                                     .with_size(px(20.))
@@ -383,7 +469,7 @@ impl Render for Player {
                             )
                             .child(
                                 material::action("next", 36., 56., 34., false, cx)
-                                    .tooltip("下一首")
+                                    .accessibility_label(lang(cx, "Player.Playback").text("Next"))
                                     .icon(Icon::new(IconName::SkipForward))
                                     .on_click(
                                         cx.listener(|this, _, w, cx| {
@@ -397,7 +483,7 @@ impl Render for Player {
                             .min_w_0()
                             .flex_1()
                             .text_sm()
-                            .child(subtitles.id("open-lyrics").cursor_pointer().on_click(
+                            .child(subtitles.id("open-lyrics").cursor_default().on_click(
                                 cx.listener(move |_, _, _, cx| cx.emit(PlayerEvent::Lyrics(i))),
                             ))
                             .child(
@@ -411,7 +497,10 @@ impl Render for Player {
                                             Slider::new(&self.progress)
                                                 .bg(rgb(0x76bdff))
                                                 .text_color(rgb(0xe6e6e6))
-                                                .accessibility_label("播放進度")
+                                                .accessibility_label(
+                                                    lang(cx, "Player.Playback")
+                                                        .text("Playback position"),
+                                                )
                                                 .into_any_element(),
                                         )),
                                     )
@@ -424,7 +513,10 @@ impl Render for Player {
                             .child(
                                 material::action("order", 36., 56., 34., random, cx)
                                     .selected(random)
-                                    .tooltip(self.queue.mode.label())
+                                    .accessibility_label(
+                                        lang(cx, "Player.Order")
+                                            .text(language::source(self.queue.mode.label())),
+                                    )
                                     .icon(Icon::new(if random {
                                         IconName::Shuffle
                                     } else {
@@ -445,7 +537,10 @@ impl Render for Player {
                                     cx,
                                 )
                                 .selected(repeat != Repeat::Off)
-                                .tooltip(repeat.label())
+                                .accessibility_label(
+                                    lang(cx, "Player.Repeat")
+                                        .text(language::source(repeat.label())),
+                                )
                                 .icon(Icon::new(if repeat == Repeat::One {
                                     IconName::Repeat1
                                 } else {
@@ -465,7 +560,9 @@ impl Render for Player {
                                     .offset(px(4.))
                                     .trigger(
                                         material::action("speaker", 36., 56., 34., false, cx)
-                                            .tooltip("音量")
+                                            .accessibility_label(
+                                                lang(cx, "Player.Volume").text("Volume"),
+                                            )
                                             .icon(Icon::new(IconName::Volume2)),
                                     )
                                     .content(move |_, _, cx| {
@@ -491,7 +588,10 @@ impl Render for Player {
                                                         .vertical()
                                                         .bg(rgb(0x76bdff))
                                                         .text_color(rgb(0xe6e6e6))
-                                                        .accessibility_label("音量")
+                                                        .accessibility_label(
+                                                            lang(cx, "Player.VolumeSlider")
+                                                                .text("Volume"),
+                                                        )
                                                         .into_any_element(),
                                                 )),
                                             )
@@ -500,18 +600,21 @@ impl Render for Player {
                             .child(
                                 material::action("player-menu", 36., 56., 34., false, cx)
                                     .icon(Icon::new(IconName::Ellipsis))
-                                    .tooltip("更多")
+                                    .accessibility_label(lang(cx, "Player.Menu").text("More"))
                                     .dropdown_menu_with_anchor(
                                         Anchor::BottomRight,
-                                        move |menu, _, _| {
+                                        move |menu, _, cx| {
                                             let view = view.clone();
-                                            menu.item(PopupMenuItem::new("開啟作品").on_click(
-                                                move |_, _, cx| {
+                                            menu.item(
+                                                PopupMenuItem::new(
+                                                    lang(cx, "Player.Track").text("Open song"),
+                                                )
+                                                .on_click(move |_, _, cx| {
                                                     let _ = view.update(cx, |_, cx| {
                                                         cx.emit(PlayerEvent::Open(i))
                                                     });
-                                                },
-                                            ))
+                                                }),
+                                            )
                                         },
                                     ),
                             ),

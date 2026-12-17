@@ -2,64 +2,11 @@ use super::Item;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
-use std::ptr;
-use windows_sys::Win32::Security::Credentials::*;
+mod credential;
+pub use credential::{disconnect, load, save};
 
-fn target() -> Vec<u16> {
-    "SunoLibrary/MCP/v1\0".encode_utf16().collect()
-}
 pub fn key(client: &str) -> String {
     format!("{:x}", Sha256::digest(client.as_bytes()))
-}
-
-pub fn load() -> Option<(String, String)> {
-    let mut entry = ptr::null_mut();
-    // CredReadW owns one contiguous allocation until CredFree. Copy the two fields before release.
-    unsafe {
-        if CredReadW(target().as_ptr(), CRED_TYPE_GENERIC, 0, &mut entry) == 0 {
-            return None;
-        }
-        let value = if (*entry).CredentialBlob.is_null() {
-            None
-        } else {
-            let data = std::slice::from_raw_parts(
-                (*entry).CredentialBlob,
-                (*entry).CredentialBlobSize as usize,
-            );
-            serde_json::from_slice(data).ok()
-        };
-        CredFree(entry.cast());
-        value
-    }
-}
-pub fn save(id: &str, secret: &str) -> Result<(), String> {
-    let mut bytes = serde_json::to_vec(&(id, secret)).map_err(|_| "無法封裝授權")?;
-    if bytes.len() > CRED_MAX_CREDENTIAL_BLOB_SIZE as usize {
-        return Err("授權超過 Windows 認證管理員的大小限制".into());
-    }
-    let mut name = target();
-    let mut user: Vec<u16> = "SunoLibrary\0".encode_utf16().collect();
-    let entry = CREDENTIALW {
-        Type: CRED_TYPE_GENERIC,
-        TargetName: name.as_mut_ptr(),
-        UserName: user.as_mut_ptr(),
-        CredentialBlob: bytes.as_mut_ptr(),
-        CredentialBlobSize: bytes.len() as u32,
-        Persist: CRED_PERSIST_LOCAL_MACHINE,
-        ..Default::default()
-    };
-    // All pointers reference local buffers kept alive throughout this synchronous call.
-    if unsafe { CredWriteW(&entry, 0) } == 0 {
-        return Err("Windows 認證管理員無法保存授權".into());
-    }
-    Ok(())
-}
-pub fn disconnect() -> Result<(), String> {
-    forget_session_cache()?;
-    if unsafe { CredDeleteW(target().as_ptr(), CRED_TYPE_GENERIC, 0) } == 0 {
-        return Err("無法解除本機授權".into());
-    }
-    Ok(())
 }
 
 #[derive(Default, Clone, Serialize, Deserialize)]
@@ -84,6 +31,17 @@ pub fn count(v: Option<u64>) -> String {
     v.map_or_else(|| "—".into(), |n| n.to_string())
 }
 impl Summary {
+    pub fn merge_usage(&mut self, usage: &Self) {
+        self.credits = usage.credits.or(self.credits);
+        self.downloads = usage.downloads.or(self.downloads);
+        self.visuals = usage.visuals.or(self.visuals);
+        if !usage.plan.is_empty() {
+            self.plan.clone_from(&usage.plan);
+        }
+        if !usage.renewal.is_empty() {
+            self.renewal.clone_from(&usage.renewal);
+        }
+    }
     pub fn update(&mut self, profile: Option<Profile>, usage: Option<Self>) {
         if let Some(mut next) = usage {
             next.profile = self.profile.take();
@@ -133,9 +91,13 @@ pub fn now() -> u64 {
         .as_secs()
 }
 fn file(key: &str) -> Option<PathBuf> {
+    if key != SESSION && !(key.len() == 64 && key.bytes().all(|b| b.is_ascii_hexdigit())) {
+        return None;
+    }
     Some(
-        PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
-            .join("SunoLibrary")
+        crate::paths::root()
+            .ok()?
+            .join("Data/Cache/Accounts")
             .join(format!("{key}.json")),
     )
 }

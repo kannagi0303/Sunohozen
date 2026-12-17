@@ -198,7 +198,7 @@ pub fn store_with_list(
         }
         shared_yaml::open(yaml)
             .and_then(|file| {
-                file.transaction(|tx| {
+                file.tx(|tx| {
                     for (field, key) in [
                         ("caption", caption),
                         ("generation_prompt", prompt),
@@ -238,15 +238,14 @@ pub fn store_with_list(
     if let Some(a) = alignment
         .filter(|a| safe_payload(a) && Timeline::parse(a.to_string().as_bytes(), id).is_some())
     {
-        let target = source.join("alignment.json");
-        if !target.exists() {
-            if fs::create_dir_all(&source)
-                .and_then(|_| create(&target, a))
-                .is_ok()
-            {
-                outcome.push_str("，已補入同步歌詞")
-            } else {
-                outcome.push_str("，時間軸寫入失敗")
+        match store_alignment(&folder, id, a) {
+            Ok(msg) => {
+                outcome.push('，');
+                outcome.push_str(&msg)
+            }
+            Err(err) => {
+                outcome.push('，');
+                outcome.push_str(&err)
             }
         }
     }
@@ -316,6 +315,8 @@ pub fn save_images(
             file.persist_noclobber(&path).map_err(|_| "封面已異動")?;
         }
         files.push(path);
+        // Suno lists the full-size cover first, then a smaller fallback.
+        break;
     }
     if let Some(first) = files.first() {
         let source = s.dir.join("source");

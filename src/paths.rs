@@ -68,3 +68,20 @@ pub fn write_lock(root: &Path) -> Result<fs::File, &'static str> {
     lock.try_lock().map_err(|_| "其他程序正在保存資料")?;
     Ok(lock)
 }
+
+// Keep the handle for the lifetime of this portable instance. A stale file is harmless.
+pub(crate) fn instance_lock(root: &Path) -> Result<fs::File, &'static str> {
+    let dir = root.join("Data");
+    fs::create_dir_all(&dir).map_err(|_| "OpenLibraryFailed")?;
+    let file = fs::File::options()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(dir.join(".instance.lock"))
+        .map_err(|_| "OpenLibraryFailed")?;
+    file.try_lock().map_err(|e| match e {
+        fs::TryLockError::WouldBlock => "AlreadyRunning",
+        _ => "OpenLibraryFailed",
+    })?;
+    Ok(file)
+}

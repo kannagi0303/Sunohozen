@@ -90,6 +90,7 @@ pub struct Library {
     pub songs: Vec<Song>,
     pub families: Vec<Vec<(usize, String)>>,
     pub warnings: usize,
+    pub(crate) issues: Vec<PathBuf>,
     pub groups: Vec<Group>,
 }
 
@@ -118,7 +119,7 @@ fn audio(dir: &Path, id: &str) -> (Option<PathBuf>, bool) {
             let kind = match p.extension()?.to_str()?.to_ascii_lowercase().as_str() {
                 "flac" if p.ends_with("suno.flac") => 3,
                 "flac" => 2,
-                "mp3" => 1,
+                "mp3" | "m4a" => 1,
                 "wav" => 1,
                 _ => return None,
             };
@@ -152,12 +153,12 @@ impl Library {
         let mut lib = Self::default();
         for dir in folders(&root.join(crate::paths::SONGS))? {
             let Some(mut s) = yaml::<Song>(&dir.join("song.yaml")) else {
-                lib.warnings += 1;
+                lib.issues.push(dir.join("song.yaml"));
                 continue;
             };
             let uid = dir.file_name().unwrap().to_string_lossy();
             if !s.uid.is_empty() && s.uid != uid {
-                lib.warnings += 1;
+                lib.issues.push(dir.join("song.yaml"));
                 continue;
             }
             s.uid = uid.into_owned();
@@ -179,13 +180,13 @@ impl Library {
                     Ok(v) if v["id"] == s.id() && v["metadata"]["lyrics"].is_string() => {
                         s.lyric = v["metadata"]["lyrics"].as_str().unwrap_or_default().into()
                     }
-                    _ => lib.warnings += 1,
+                    _ => lib.issues.push(dir.join("source/first-lyrics.json")),
                 }
             }
             if let Ok(raw) = fs::read(dir.join("source/alignment.json")) {
                 match Timeline::parse(&raw, s.id()) {
                     Some(t) => s.timeline = t,
-                    None => lib.warnings += 1,
+                    None => lib.issues.push(dir.join("source/alignment.json")),
                 }
             }
             s.insights = crate::backup::insights::load(&dir, s.id());
@@ -210,22 +211,22 @@ impl Library {
         if root.join(crate::paths::GROUPS).try_exists()? {
             for dir in folders(&root.join(crate::paths::GROUPS))? {
                 let Some(g) = yaml::<Group>(&dir.join("group.yaml")) else {
-                    lib.warnings += 1;
+                    lib.issues.push(dir.join("group.yaml"));
                     continue;
                 };
                 let Some(&parent) = ids.get(g.primary_uid.as_str()) else {
-                    lib.warnings += 1;
+                    lib.issues.push(dir.join("group.yaml"));
                     continue;
                 };
                 if dir.file_name().and_then(|n| n.to_str()) != Some(g.uid.as_str()) {
-                    lib.warnings += 1;
+                    lib.issues.push(dir.join("group.yaml"));
                     continue;
                 }
                 lib.groups.push(g.clone());
                 for m in g.members {
                     if let Some(&child) = ids.get(m.uid.as_str()) {
                         if !children.insert(child) {
-                            lib.warnings += 1;
+                            lib.issues.push(dir.join("group.yaml"));
                             continue;
                         }
                         let kind = if m.kind == "language" {
@@ -235,7 +236,7 @@ impl Library {
                         };
                         edges[parent].push((child, format!("{kind} {}", m.label)));
                     } else {
-                        lib.warnings += 1
+                        lib.issues.push(dir.join("group.yaml"))
                     }
                 }
             }
@@ -249,7 +250,7 @@ impl Library {
                 continue;
             }
             if children.contains(&root) {
-                lib.warnings += 1
+                lib.issues.push(lib.songs[root].dir.join("song.yaml"))
             }
             let mut stack = vec![(root, String::new(), 0)];
             let mut family = vec![];
@@ -267,6 +268,7 @@ impl Library {
             }
             lib.families.push(family);
         }
+        lib.warnings = lib.issues.len();
         Ok(lib)
     }
 }

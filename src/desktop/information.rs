@@ -1,26 +1,36 @@
 use super::playback::clock;
 use super::*;
 use serde_json::Value;
-fn show(v: &Value) -> String {
+fn show(t: localeyaml::Scope<'_>, v: &Value) -> String {
     match v {
         Value::Null => "—".into(),
-        Value::Bool(b) => if *b { "是" } else { "否" }.into(),
+        Value::String(s) if s.trim().is_empty() => "—".into(),
+        Value::Bool(b) => t.text(if *b { "Yes" } else { "No" }),
         Value::String(s) => s.clone(),
-        Value::Array(list) => list.iter().map(show).collect::<Vec<_>>().join("、"),
+        Value::Array(list) => list
+            .iter()
+            .map(|v| show(t, v))
+            .collect::<Vec<_>>()
+            .join("、"),
         Value::Object(_) if v["label"].is_string() && v["probability"].is_number() => format!(
             "{} ({:.0}%)",
-            show(&v["label"]),
+            show(t, &v["label"]),
             v["probability"].as_f64().unwrap_or_default() * 100.
         ),
         Value::Object(map) => map
             .iter()
-            .map(|(k, v)| format!("{k} {}", show(v)))
+            .map(|(k, v)| format!("{k} {}", show(t, v)))
             .collect::<Vec<_>>()
             .join(" · "),
         _ => v.to_string(),
     }
 }
-fn relations(app: &Collection, i: usize, data: &Value) -> String {
+pub(super) fn source_links(
+    t: localeyaml::Scope<'_>,
+    app: &Collection,
+    i: usize,
+    data: &Value,
+) -> Vec<String> {
     let s = &app.lib.songs[i];
     let parent = app
         .lib
@@ -30,11 +40,12 @@ fn relations(app: &Collection, i: usize, data: &Value) -> String {
         .map(|g| g.primary_uid.as_str());
     let mut lines = vec![];
     for (name, kind) in [
-        ("cover_audio_id", "翻唱"),
-        ("extend_audio_id", "延伸"),
-        ("mashup_clip_ids", "混搭"),
-        ("reference_audio_ids", "參考"),
+        ("cover_audio_id", "Cover"),
+        ("extend_audio_id", "Extension"),
+        ("mashup_clip_ids", "Mashup"),
+        ("reference_audio_ids", "Reference"),
     ] {
+        let kind = t.text(kind);
         let v = &data[name];
         for id in v
             .as_str()
@@ -49,167 +60,312 @@ fn relations(app: &Collection, i: usize, data: &Value) -> String {
                 .enumerate()
                 .find(|(_, x)| x.id().eq_ignore_ascii_case(id))
             else {
-                lines.push(format!("{kind}　{id}（作品庫未收錄）"));
+                lines.push(format!("{kind}（{}）", t.text("Not in library")));
                 continue;
             };
             let check = if !s.local() || !source.local() {
-                "尚未核對"
+                t.text("Not checked")
             } else if parent == Some(source.uid.as_str()) {
-                "與手動上層一致"
+                t.text("Matches parent")
             } else if app.family(i).is_some_and(|f| Some(f) == app.family(j)) {
-                "同家族，非直接上層"
+                t.key("IndirectRelation", "Same family, indirect")
             } else {
-                "未在同一家族"
+                t.text("Different family")
             };
-            lines.push(format!("{kind}　{}（{check}）", source.display_name()));
+            lines.push(format!("{kind}　{}（{}）", source.display_name(), check));
         }
     }
     if lines.is_empty() {
-        lines.push("未提供來源關係".into());
+        lines.push(t.key("NoSources", "No source links"));
     }
+    lines
+}
+fn relations(t: localeyaml::Scope<'_>, app: &Collection, i: usize, data: &Value) -> String {
+    let mut lines = source_links(t, app, i, data);
+    lines.retain(|s| s != &t.key("NoSources", "No source links"));
     if let Some(f) = app
         .family(i)
         .map(|k| &app.lib.families[k])
         .filter(|x| x.len() > 1)
     {
-        lines.push(format!(
-            "手動家族　{}　共 {} 首",
-            app.lib.songs[f[0].0].display_name(),
-            f.len()
+        lines.push(t.format(
+            "Family",
+            "Family: {title} · Songs: {count}",
+            &[
+                ("title", app.lib.songs[f[0].0].display_name()),
+                ("count", &f.len().to_string()),
+            ],
         ));
     }
     lines.join("\n")
 }
-pub(super) fn information(app: &Collection, i: usize, d: &Value, expanded: bool) -> Div {
-    let s = &app.lib.songs[i];
+fn heading(label: String) -> Div {
+    div()
+        .text_color(rgb(0x9fd2ff))
+        .font_weight(FontWeight::SEMIBOLD)
+        .pt_2()
+        .pb_1()
+        .border_b_1()
+        .border_color(rgba(0xffffff20))
+        .child(label)
+}
+pub(super) fn information(cx: &App, app: &Collection, i: usize, d: &Value) -> Div {
     let a = &d["analysis"];
-    let sections = crate::backup::insights::sections(d);
-    let mut lines = vec![];
-    let status = d["analysis_status"].as_str().unwrap_or(if s.local() {
-        "尚未查詢"
-    } else {
-        "備份後可查詢"
-    });
-    lines.push((
-        "音樂分析",
-        format!(
-            "{} BPM    ·    調性 {}    ·    拍號 {}    ·    {}",
-            show(&a["bpm"]),
-            show(&a["key"]),
-            show(&a["time_signature"]),
-            status
-        ),
-    ));
-    let visibility = match d["visibility"].as_str() {
-        Some("public") => "公開",
-        Some("private") => "私人",
-        _ => "未知",
+    let mut lines = Vec::new();
+    let field = |t: localeyaml::Scope<'_>, label: &str, v: &Value| {
+        if v.is_null() || v.as_str().is_some_and(|v| v.trim().is_empty()) {
+            return String::new();
+        }
+        format!("{} {}", t.text(label), show(t, v))
     };
+    let row = |parts: &[String]| {
+        parts
+            .iter()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty() && !s.ends_with('—') && !s.starts_with('—'))
+            .collect::<Vec<_>>()
+            .join("  ·  ")
+    };
+
+    let t = lang(cx, "Song.Information.Library");
     lines.push((
-        "作品庫",
-        format!(
-            "{}    ·    {visibility}    ·    已喜歡 {}    ·    曾下載或匯出 {}    ·    允許重混 {}",
-            app.states[i].label(),
-            show(&d["liked"]),
-            show(&d["downloaded"]),
-            show(&d["can_remix"])
-        ),
+        t.text("Library"),
+        row(&[
+            format!(
+                "{} {}",
+                t.text("Liked"),
+                show(lang(cx, "Song.Information.Library.LikedValue"), &d["liked"])
+            ),
+            format!(
+                "{} {}",
+                t.key("ExportHistory", "Downloaded or exported"),
+                show(
+                    lang(cx, "Song.Information.Library.ExportValue"),
+                    &d["downloaded"]
+                )
+            ),
+            format!(
+                "{} {}",
+                t.text("Remix allowed"),
+                show(
+                    lang(cx, "Song.Information.Library.RemixValue"),
+                    &d["can_remix"]
+                )
+            ),
+        ]),
     ));
+    let t = lang(cx, "Song.Information.Settings");
     lines.push((
-        "生成設定",
-        format!(
-            "模型 {}    ·    Max {}    ·    人聲 {}    ·    類型 {}",
-            show(&d["model"]),
-            show(&d["max_mode"]),
-            show(&d["vocal_gender"]),
-            show(&d["type"])
-        ),
+        t.text("Settings"),
+        row(&[
+            field(t, "Model", &d["model"]),
+            format!(
+                "{} {}",
+                t.text("Max"),
+                show(
+                    lang(cx, "Song.Information.Settings.MaxValue"),
+                    &d["max_mode"]
+                )
+            ),
+            field(t, "Vocals", &d["vocal_gender"]),
+            field(t, "Type", &d["type"]),
+        ]),
     ));
-    if expanded {
-        let c = &d["controls"];
-        lines.push((
-            "生成參數",
+    let c = &d["controls"];
+    let t = lang(cx, "Song.Information.Parameters");
+    lines.push((
+        t.text("Parameters"),
+        row(&[
+            field(t, "Weirdness", &c["weirdness"]),
+            field(t, "Style influence", &c["style_influence"]),
+            field(t, "Audio influence", &c["audio_influence"]),
+            field(t, "Variety", &c["variety"]),
+        ]),
+    ));
+    let t = lang(cx, "Song.Information.Status");
+    lines.push((
+        t.text("Status"),
+        row(&[
+            field(t, "Origin", &d["origin"]),
             format!(
-                "發散度 {}    ·    風格影響 {}    ·    音訊影響 {}    ·    多樣性 {}",
-                show(&c["weirdness"]),
-                show(&c["style_influence"]),
-                show(&c["audio_influence"]),
-                show(&c["variety"])
+                "{} {}",
+                t.text("Instrumental"),
+                show(
+                    lang(cx, "Song.Information.Status.InstrumentalValue"),
+                    &d["instrumental"]
+                )
             ),
-        ));
-        lines.push((
-            "作品狀態",
             format!(
-                "生成 {}    ·    來源類別 {}    ·    純音樂 {}    ·    待發布 {}",
-                show(&d["clip_status"]),
-                show(&d["origin"]),
-                show(&d["instrumental"]),
-                show(&d["publish_pending"])
+                "{} {}",
+                t.text("Pending release"),
+                show(
+                    lang(cx, "Song.Information.Status.ReleaseValue"),
+                    &d["publish_pending"]
+                )
             ),
-        ));
-        lines.push(("官方來源", relations(app, i, d)));
-        if !a.is_null() {
-            let duration = a["duration_s"]
+        ]),
+    ));
+    let t = lang(cx, "Song.Information.Sources");
+    lines.push((t.text("Source links"), relations(t, app, i, d)));
+    let t = lang(cx, "Song.Information.Analysis");
+    lines.push((
+        t.text("Analysis"),
+        row(&[
+            a["bpm"]
                 .as_f64()
-                .map(clock)
-                .unwrap_or_else(|| "—".into());
-            lines.push((
-                "結構摘要",
-                format!(
-                    "長度 {duration}    ·    節拍 {}    ·    段落 {}",
-                    show(&d["beat_count"]),
-                    if sections.is_empty() {
-                        "—".to_owned()
-                    } else {
-                        sections.len().to_string()
-                    }
-                ),
-            ));
-        }
-        for (k, label) in [("terms", "特徵"), ("labels", "標籤")] {
-            if let Some(list) = a[k].as_array()
-                && !list.is_empty()
-            {
-                let mut summary = list
-                    .iter()
-                    .take(12)
-                    .map(show)
-                    .collect::<Vec<_>>()
-                    .join("、");
-                if list.len() > 12 {
-                    summary.push_str(&format!(" … 共 {} 項", list.len()));
-                }
-                lines.push((label, summary));
-            }
-        }
-        if !sections.is_empty() {
-            lines.push((
-                "樂曲段落",
-                sections
-                    .iter()
-                    .map(|(t, label)| format!("{}  {}", clock(*t), label))
-                    .collect::<Vec<_>>()
-                    .join("    ·    "),
-            ));
-        }
+                .map(|_| format!("♩ = {}", show(t, &a["bpm"])))
+                .unwrap_or_default(),
+            a["key"]
+                .as_str()
+                .map(|key| {
+                    let key = match key.as_bytes() {
+                        [note @ b'A'..=b'G', accidental @ (b'b' | b'#'), ..] => format!(
+                            "{}{}{}",
+                            *note as char,
+                            if *accidental == b'b' { '♭' } else { '♯' },
+                            &key[2..]
+                        ),
+                        _ => key.to_owned(),
+                    };
+                    format!("{} {}", t.text("Key"), key)
+                })
+                .unwrap_or_default(),
+            field(t, "Meter", &a["time_signature"]),
+        ]),
+    ));
+    if !a.is_null() {
+        let duration = a["duration_s"]
+            .as_f64()
+            .map(clock)
+            .unwrap_or_else(|| "—".into());
+        let t = lang(cx, "Song.Information.Structure");
         lines.push((
-            "資料說明",
-            "— 表示未提供。生成參數採官方原值，官方來源只供核對。".into(),
+            t.text("Structure"),
+            row(&[
+                format!("{} {duration}", t.text("Duration")),
+                field(t, "Beats", &d["beat_count"]),
+            ]),
         ));
     }
-    glass()
-        .p_3()
-        .child(v_flex().gap_2().children(lines.into_iter().enumerate().map(
-            |(n, (label, value))| {
+    let mut panel = glass()
+        .flex()
+        .flex_col()
+        .flex_none()
+        .p_4()
+        .gap_2()
+        .text_size(px(14.))
+        .line_height(px(21.));
+    for (n, (label, value)) in lines.into_iter().enumerate() {
+        if !value.trim().is_empty() {
+            panel = panel.child(heading(label)).child(
+                div()
+                    .pl(px(14.))
+                    .text_size(px(13.))
+                    .line_height(px(20.))
+                    .child(gpui_base::SelectableText::new(("metadata", n), value)),
+            );
+        }
+    }
+    let tags = a["labels"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    if !tags.is_empty() {
+        let t = lang(cx, "Song.Information.Tags");
+        panel = panel.child(heading(format!("{} ({})", t.text("Tags"), tags.len())));
+        let mut groups = std::collections::BTreeMap::<&str, Vec<_>>::new();
+        for (n, v) in tags.iter().enumerate() {
+            let full = v["label"]
+                .as_str()
+                .or_else(|| v.as_str())
+                .unwrap_or_default();
+            let (group, name) = full.split_once(':').unwrap_or(("", full));
+            let name = if name.is_empty() {
+                show(t, v)
+            } else {
+                name.replace('_', " ")
+            };
+            groups
+                .entry(group)
+                .or_default()
+                .push((n, name, v["probability"].as_f64()));
+        }
+        for (group, mut entries) in groups {
+            entries.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal));
+            if !group.is_empty() {
+                panel = panel.child(
+                    div()
+                        .pl(px(14.))
+                        .text_size(px(13.))
+                        .line_height(px(20.))
+                        .text_color(rgb(0xb6c9dc))
+                        .child(gpui_base::SelectableText::new(
+                            ("tag-group", entries[0].0),
+                            t.text(group),
+                        )),
+                );
+            }
+            for (n, name, p) in entries {
+                panel = panel.child(
+                    h_flex()
+                        .pl(px(28.))
+                        .text_size(px(12.))
+                        .line_height(px(18.))
+                        .w_full()
+                        .gap_2()
+                        .child(
+                            div()
+                                .w(relative(0.46))
+                                .min_w_0()
+                                .child(gpui_base::SelectableText::new(("tag", n), name)),
+                        )
+                        .when_some(p, |row, p| {
+                            row.child(
+                                div()
+                                    .flex_1()
+                                    .h(px(5.))
+                                    .rounded_full()
+                                    .bg(rgba(0x75bbff30))
+                                    .child(
+                                        div()
+                                            .h_full()
+                                            .rounded_full()
+                                            .bg(rgb(0x76bdff))
+                                            .w(relative(p.clamp(0., 1.) as f32)),
+                                    ),
+                            )
+                            .child(
+                                div().w(px(44.)).text_right().child(
+                                    gpui_base::SelectableText::new(
+                                        ("score", n),
+                                        format!("{:.0}%", p * 100.),
+                                    ),
+                                ),
+                            )
+                        }),
+                );
+            }
+        }
+    }
+    if let Some(terms) = a["terms"].as_array().filter(|v| !v.is_empty()) {
+        let t = lang(cx, "Song.Information.Features");
+        panel = panel
+            .child(heading(format!("{} ({})", t.text("Features"), terms.len())))
+            .child(
                 h_flex()
-                    .gap_2()
-                    .child(div().w(px(95.)).text_color(rgb(0xb2bdc7)).child(label))
-                    .child(
+                    .pl(px(28.))
+                    .text_size(px(12.))
+                    .line_height(px(18.))
+                    .flex_wrap()
+                    .w_full()
+                    .children(terms.iter().enumerate().map(|(n, v)| {
                         div()
-                            .flex_1()
-                            .min_w_0()
-                            .child(gpui_base::SelectableText::new(("info", n), value)),
-                    )
-            },
-        )))
+                            .w(relative(0.5))
+                            .pr_1()
+                            .py_1()
+                            .child(gpui_base::SelectableText::new(("feature", n), show(t, v)))
+                    })),
+            );
+    }
+    panel
 }

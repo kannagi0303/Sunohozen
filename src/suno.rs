@@ -94,8 +94,10 @@ pub struct Snapshot {
     pub usage: Option<account::Summary>,
 }
 pub struct Session {
+    cache_key: Option<String>,
     renewable: bool,
     available: HashSet<String>,
+    m4a_download: bool,
     client: Client,
     access: oauth::Access,
     session: Option<String>,
@@ -163,16 +165,19 @@ impl Session {
             alignment.as_ref(),
         ))
     }
-    pub fn alignment(&mut self, dir: &std::path::Path, id: &str) -> Result<String, String> {
-        let response = self.call("audio-lyrics-alignment", json!({"id":id}))?;
-        crate::backup::store_alignment(dir, id, &response)
-    }
+
     fn discover(&mut self) -> Result<(), String> {
         let mut params = json!({});
         let mut cursors = HashSet::new();
         loop {
             let result = self.rpc("tools/list", params.clone())?;
             let tools = result["tools"].as_array().ok_or("無法取得 Suno 工具清單")?;
+            if let Some(tool) = tools.iter().find(|t| t["name"] == "audio-download") {
+                self.m4a_download = tool
+                    .pointer("/inputSchema/properties/format/enum")
+                    .and_then(Value::as_array)
+                    .is_some_and(|values| values.iter().any(|v| v == "m4a"));
+            }
             self.available.extend(
                 tools
                     .iter()
@@ -314,6 +319,27 @@ fn pages(mut fetch: impl FnMut(Value) -> Result<Value, String>) -> Result<Vec<It
     }
     Ok(items)
 }
+impl Session {
+    fn usage(&mut self) -> Option<account::Summary> {
+        account::Summary::usage(&self.call("account-usage", json!({})).ok()?)
+    }
+    fn refresh_download_usage(&mut self) -> Option<account::Summary> {
+        let usage = self.usage().filter(|u| u.downloads.is_some())?;
+        let key = self.cache_key.as_deref().unwrap_or(account::SESSION);
+        if let Some(mut cached) = account::cached(key) {
+            cached.summary.merge_usage(&usage);
+            // Refreshing credits must not mark a stale library as newly checked.
+            let _ = account::cache(
+                key,
+                &cached.items,
+                &cached.summary,
+                cached.checked,
+                account::now(),
+            );
+        }
+        Some(usage)
+    }
+}
 pub fn resume() -> Result<Session, String> {
     start(false).map(|(s, _)| s)
 }
@@ -329,8 +355,10 @@ fn start(interactive: bool) -> Result<(Session, Option<oauth::Grant>), String> {
         oauth::refresh(&client)?
     };
     let mut s = Session {
+        cache_key: account.as_ref().map(|g| account::key(&g.id)),
         renewable: !interactive,
         available: HashSet::new(),
+        m4a_download: false,
         client,
         access: token,
         version: None,
@@ -352,8 +380,8 @@ fn start(interactive: bool) -> Result<(Session, Option<oauth::Grant>), String> {
 pub fn read_library(interactive: bool) -> Result<Snapshot, String> {
     let (mut s, account) = start(interactive)?;
     let items = pages(|args| s.call("library-list", args))?;
-    let data = s.call("account-usage", json!({})).unwrap_or_default();
-    let usage = account::Summary::usage(&data);
+    let usage = s.usage();
+
     let profile = s
         .call("account-me", json!({}))
         .ok()

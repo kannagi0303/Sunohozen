@@ -8,6 +8,13 @@ The Windows renderer in `vendor/gpui_renderer_d3d11` is adapted from
 Sunohozen adds backdrop capture, glass rendering and shader build tracking,
 and omits the upstream atlas tests.
 
+## Audio conversion
+
+Sunohozen reads WAV files with [hound](https://github.com/ruuda/hound),
+encodes FLAC with [flacenc](https://github.com/yotarok/flacenc-rs)
+and verifies the result with [Claxon](https://github.com/ruuda/claxon).
+All three libraries use the [Apache License 2.0](vendor/gpui_renderer_d3d11/LICENSE-APACHE).
+
 ## archisvaze/liquid-glass
 
 MIT License

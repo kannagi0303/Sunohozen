@@ -256,6 +256,11 @@ impl Plan {
                 .is_some_and(|v| v.eq_ignore_ascii_case("wav"))
             {
                 "audio.wav"
+            } else if path
+                .extension()
+                .is_some_and(|v| v.eq_ignore_ascii_case("m4a"))
+            {
+                "audio.m4a"
             } else {
                 "audio.mp3"
             };

@@ -4,6 +4,7 @@ use gpui::{Div, Pixels, div, rgba};
 #[derive(Clone, Copy)]
 pub(in crate::desktop) enum Lens {
     Play,
+    Format,
     Cloud,
     State,
     Family,
@@ -14,10 +15,13 @@ impl Lens {
     // Shared optical bounds. Interaction stays on the GPUI card and Buttons.
     fn rect(self, side: f32) -> [f32; 5] {
         match self {
+            Self::Format if side < 104. => [side - 48., 49., 36., 16., 8.],
+            Self::Format => [side - 48., 53., 36., 18., 9.],
             Self::Play => [side - 48., 12., 36., 36., 18.],
             Self::Cloud => [9., 9., 34., 25., 12.],
             Self::State => [9., 9., 70., 25., 12.],
             Self::Family => [8., side - 31., 48., 23., 9.],
+            Self::Duration if side < 104. => [side - 56., side - 20., 52., 18., 9.],
             Self::Duration => [side - 62., side - 31., 54., 23., 9.],
         }
     }

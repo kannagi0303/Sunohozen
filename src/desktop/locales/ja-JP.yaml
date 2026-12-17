@@ -1,0 +1,651 @@
+TitleBar:
+  Account:
+    Profile: プロフィール
+    Reconnect or switch: 再接続・切り替え
+    Disconnect: 連携を解除
+
+  Menu:
+    Library health: ライブラリのチェック
+    Check for updates: 更新を確認
+    Song families: 作品ファミリー
+    Batch export: 一括書き出し
+    Settings: 環境設定
+    About: このアプリについて
+
+  Window:
+    Minimize: 最小化
+    Maximize: 最大化
+    Restore: 元に戻す
+    Close: 閉じる
+
+Home:
+  Filter:
+    All: すべて
+    Online: クラウド
+    Backed up: 保存済み
+    Public: 公開
+    Private: 非公開
+    SongCount: "{filter} · {count} 曲"
+    Warnings: "読み込みエラー {count} 件"
+
+  Sort:
+    Newest: 新しい順
+    Oldest: 古い順
+
+  Toolbar:
+    Checking for updates…: 更新を確認中…
+    Apply list: 一覧を反映
+    Working…: 処理中…
+    Song families: 作品ファミリー
+    Add song: 曲を追加
+
+  Selection:
+    Local songs only: 保存済みの曲のみ
+    NoLocalSongs: 書き出すには、先に曲をバックアップしてください。
+    Selected: "選択済み（{count}）"
+    Cancel: 選択解除
+
+  Card:
+    Play local audio: ローカル音源を再生
+    Pause: 一時停止
+    Cloud only: クラウドのみ
+    Selected: 選択済み
+    Select: 選択
+    Update: 更新あり
+    Group: 全選択
+    VersionCount: "{count} 版"
+
+  Empty:
+    Empty: |-
+      作品がありません。右上のプロフィールから Suno に接続するか、メニューから更新を確認してください。
+    NoMatches: 該当する作品がありません
+
+Family:
+  Toolbar:
+    Back to library: 一覧に戻る
+    Apply list: 一覧を反映
+    Working…: 処理中…
+    Song families: 作品ファミリー
+
+  Card:
+    Play local audio: ローカル音源を再生
+    Pause: 一時停止
+
+Song:
+  Toolbar:
+    Back to family: グループに戻る
+    Back to library: 一覧に戻る
+    Apply list: 一覧を反映
+    Working…: 処理中…
+    Edit: 編集
+    Update: 更新
+    Open in Suno: Suno で開く
+    Back up: バックアップ
+
+  Overview:
+    Date: "%Y年%m月%d日 %H:%M"
+    Manage covers: カバー管理
+    Caption: キャプション
+    Caption unavailable: キャプション未取得
+    No caption: キャプションなし
+    Play: 再生
+    Pause: 一時停止
+    Play local audio: ローカル音源を再生
+
+  BackupStatus:
+    Timing: 同期
+    Cover: カバー
+    Caption: キャプション
+    Lyrics: 歌詞
+    Audio: 音源
+    Download: ダウンロード
+
+  Download:
+    Download: ダウンロード
+    Preparing: 準備中
+    Connecting: 接続中
+    Downloading: "取得 {percent}%"
+    Encoding: 変換中
+    Verifying: 検証中
+
+  Style:
+    Style: スタイル
+    Exclude styles: 除外スタイル
+    No data: データなし
+    Generation prompt: 生成プロンプト
+
+  ExcludedStyle:
+    No data: データなし
+
+  Information:
+    Details: 作品情報
+    Hide details: 閉じる
+
+    Analysis:
+      Analysis: 楽曲分析
+      Key: キー
+      Meter: 拍子
+      Not queried: 未取得
+      AfterBackup: バックアップ後に取得可能
+      Processing: 処理中
+      Complete: 完了
+      Unavailable: 分析不可
+      No data: 未取得
+
+    Library:
+      Download unlocked: ダウンロード解除済み
+      Download locked: ダウンロード未解除
+      Library: ライブラリ
+      Cloud: クラウド
+      Backed up: 保存済み
+      Partial backup: 一部保存済み
+      Local only: ローカルのみ
+      Changed: 変更あり
+      Public: 公開
+      Private: 非公開
+      Unknown: 不明
+      Liked: 高評価
+      ExportHistory: ダウンロード・出力済み
+      Remix allowed: リミックス可
+
+      LikedValue:
+        "Yes": はい
+        "No": いいえ
+
+      ExportValue:
+        "Yes": はい
+        "No": いいえ
+
+      RemixValue:
+        "Yes": はい
+        "No": いいえ
+
+    Settings:
+      Settings: 生成設定
+      Model: モデル
+      Max: Max
+      Vocals: ボーカル
+      Type: 種類
+
+      MaxValue:
+        "Yes": はい
+        "No": いいえ
+
+    Parameters:
+      Parameters: 生成パラメーター
+      Weirdness: 奇抜さ
+      Style influence: スタイルの影響
+      Audio influence: 音源の影響
+      Variety: 多様性
+
+    Status:
+      Status: 作品の状態
+      Generation: 生成
+      Origin: 生成元
+      Instrumental: インスト
+      Pending release: 公開待ち
+
+      InstrumentalValue:
+        "Yes": はい
+        "No": いいえ
+
+      ReleaseValue:
+        "Yes": はい
+        "No": いいえ
+
+    Sources:
+      Source links: 公式の参照元
+      Cover: カバー
+      Extension: 延長
+      Mashup: マッシュアップ
+      Reference: 参照
+      Not checked: 未確認
+      Matches parent: 指定した親作品と一致
+      IndirectRelation: 同じグループの別作品
+      Different family: 別グループ
+      NoSources: 参照元なし
+      Not in library: ライブラリに未登録
+      Family: "グループ　{title}　全 {count} 曲"
+
+    Structure:
+      Structure: 構成
+      Duration: 長さ
+      Beats: 拍数
+      Sections: セクション
+      Song sections: 曲の構成
+
+    Features:
+      Features: 特徴
+      Total: " … 全 {count} 件"
+
+    Tags:
+      vocal: ボーカル
+      content: コンテンツ
+      genre: ジャンル
+      instrument: 楽器
+      Tags: タグ
+      Total: " … 全 {count} 件"
+
+    Notes:
+      Notes: 注記
+      Hint: "— はデータなし。生成パラメーターは公式の値です。参照元は照合用です。"
+
+  Lyrics:
+    Lyrics: 歌詞
+    LyricsHint: ドラッグで選択 · ダブルクリックで移動
+    Synced lyrics: 同期歌詞を表示
+    Original lyrics: 元の歌詞を表示
+    Update timing: 同期情報を更新
+    NoId: Suno ID がないため同期情報を取得できません。
+    OldTiming: 古い同期情報です。更新すると単語ごとの同期とダブルクリックでの移動が使えます。
+    NoTiming: 公式の同期情報を取得すると、単語ごとの同期とダブルクリックでの移動が使えます。
+    NoLyrics: 保存済みの歌詞はありません
+
+  Note:
+    Note: メモ
+    Edit note: メモを編集
+
+Player:
+  Track:
+    Open song: 曲の詳細を開く
+
+  Playback:
+    Previous: 前の曲
+    Play or pause: 再生・一時停止
+    Next: 次の曲
+    Playback position: 再生位置
+
+  Order:
+    In order: 順番に再生
+    Shuffle: シャッフル
+
+  Repeat:
+    Repeat off: リピートなし
+    Repeat all: 全曲リピート
+    Repeat one: 1 曲リピート
+
+  Volume:
+    Volume: 音量
+
+  VolumeSlider:
+    Volume: 音量
+
+  Menu:
+    More: その他
+
+Profile:
+  Toolbar:
+    Back to family: グループに戻る
+    Back to library: 一覧に戻る
+    Back: 戻る
+    Apply list: 一覧を反映
+    Working…: 処理中…
+
+  Account:
+    ProfileCache: プロフィール · ローカルキャッシュ
+    ConnectAccount: Suno アカウントの接続・切り替え
+
+  Credits:
+    Usage: |-
+      生成 {credits}　ダウンロード {downloads}　ビジュアル {visuals}
+    Plan: "プラン　{plan}　更新日　{date}"
+
+  Permissions:
+    PermissionsTitle: 連携時に要求する権限
+    ApiAccess: Suno API へのアクセス
+    ReadLibrary: ライブラリ、曲の情報、歌詞の読み取り
+    SearchLibrary: ライブラリの検索
+    ReadProfile: アカウント情報の読み取り
+    RenewAccess: ログインの維持と認証の更新
+    DownloadPermission: 曲ごとに残り回数の消費を確認してダウンロード
+
+Settings:
+  Audio:
+    Downloads: ダウンロード
+    Default audio format: デフォルトの保存形式
+    M4aHint: M4A は Suno API が対応している場合にのみダウンロードできます。
+
+  Back: 戻る
+
+  Player:
+    Playback: 再生
+    Player cover: プレーヤーの表示
+    Artwork: ジャケット
+    Turntable: レコードプレーヤー
+
+  Layout:
+    Appearance: 外観
+    Songs per row: 1 行の作品数
+    Auto: 自動
+
+  Account:
+    ConnectAccount: Suno アカウントの接続・切り替え
+
+  Permissions:
+    ApiAccess: Suno API へのアクセス
+    ReadLibrary: ライブラリ、曲の情報、歌詞の読み取り
+    SearchLibrary: ライブラリの検索
+    ReadProfile: アカウント情報の読み取り
+    RenewAccess: ログインの維持と認証の更新
+    DownloadPermission: 曲ごとに残り回数の消費を確認してダウンロード
+    Not granted: 未許可
+
+About:
+  Toolbar:
+    Back to family: グループに戻る
+    Back to library: 一覧に戻る
+    Back: 戻る
+    Apply list: 一覧を反映
+    Working…: 処理中…
+
+  Description:
+    Tagline: 一曲ごとの創作の記憶を、そのままに。
+    Summary: |-
+      曲の情報、歌詞、カバー、分析結果をバックアップします。音源は別途ダウンロードしてください。
+    Disclaimer: |-
+      Sunohozen は独立した非公式のオープンソースソフトウェアです。Suno Inc. との提携、協力、スポンサー関係はなく、同社の公認も受けていません。
+    Trademark: |-
+      Suno は Suno Inc. の商標です。MIT ライセンスに第三者の商標権は含まれません。
+
+Families:
+  Toolbar:
+    Back: 戻る
+    Song families: 作品ファミリー
+  Tree:
+    Search: 検索
+    Unassigned: 未分類
+    Families: 作品ファミリー
+    Language: 言語
+    Style: スタイル
+    Root song: 元の曲
+    NoMatches: 該当するローカルの曲はありません
+  Change:
+    Add members: メンバーを追加
+    Edit version: バージョンを編集
+    Remove from family: ファミリーから外す
+    Current parent: 現在の親作品
+    Branch: 子作品を含む {count} 曲を、関係を保ったまま移動します。
+    Version name: バージョン名
+    Language: 言語版
+    Style: スタイル版
+    Detach: 親作品とのつながりだけを解除します。曲のファイルは残ります。
+    Confirm removal: 外す
+    Confirm: 確定
+    Cancel: キャンセル
+    Search: 曲を検索
+    Unassigned: 未分類
+    Families: 作品ファミリー
+    Add: 追加
+    Remove: 追加を取り消す
+    Pending: 追加予定の曲
+    NoMatches: 追加できる曲がありません
+    Total: 合計 {count} 曲
+    LabelHint: 各バージョン名を 1～80 文字で入力してください。
+  Preview:
+    ChooseSong: 曲を選ぶとここに詳細が表示されます。
+    Play: 再生
+    Pause: 一時停止
+    Add members: メンバーを追加
+    Edit version: バージョンを編集
+    Remove from family: ファミリーから外す
+    Unassigned: 未分類
+    Local relationship: ローカルの関係
+    Model: モデル
+    Style: スタイル
+    Suno sources: Suno の参照元
+    Lyrics: 歌詞
+  Sources:
+    Cover: カバー
+    Extension: 延長
+    Mashup: マッシュアップ
+    Reference: 参照
+    Not checked: 未確認
+    Matches parent: 指定した親作品と一致
+    IndirectRelation: 同じグループの別作品
+    Different family: 別グループ
+    NoSources: 参照元なし
+    Not in library: ライブラリに未登録
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SelectedSongs:
+  Back: 戻る
+  Selected: "{count} 曲を選択中"
+  Export: 書き出し
+  Save Markdown: Markdown で保存
+  Publish site: サイトを公開
+  Clear selection: 選択解除
+
+Dialog:
+  Welcome:
+    Back: 戻る
+    Welcome: Sunohozen へようこそ
+    WelcomeHint: |-
+      Suno に接続してクラウドの一覧を表示します。バックアップやダウンロードは曲ごとに選べます。
+    Connect to Suno: Suno に接続
+    Use offline: オフラインで使う
+
+  AddSong:
+    Back: 戻る
+    Song details: 作品情報
+    Title: 曲名
+    Created: 作成日
+    Suno ID: Suno ID
+    Description: キャプション
+    Style: スタイル
+    Excluded styles: 除外スタイル
+    Full lyrics: 歌詞全文
+    Review changes: 変更を確認
+    ReviewHint: 変更を確認 · 保存するとローカルの作品が更新されます
+    Change: |-
+      変更前　{old}
+      変更後　{new}
+    Keep editing: 編集を続ける
+    Save changes: 保存する
+    Discard changes: 変更を破棄
+
+  EditSong:
+    Back: 戻る
+    Song details: 作品情報
+    Title: 曲名
+    Created: 作成日
+    Suno ID: Suno ID
+    Locked: "Suno ID　{id}（固定）"
+    Description: キャプション
+    Style: スタイル
+    Excluded styles: 除外スタイル
+    Full lyrics: 歌詞全文
+    Review changes: 変更を確認
+    ReviewHint: 変更を確認 · 保存するとローカルの作品が更新されます
+    Change: |-
+      変更前　{old}
+      変更後　{new}
+    Keep editing: 編集を続ける
+    Save changes: 保存する
+    Discard changes: 変更を破棄
+
+  EditNote:
+    Back: 戻る
+    Edit note: メモを編集
+    Note: メモ
+    Review changes: 変更を確認
+    ReviewHint: 変更を確認 · 保存するとローカルの作品が更新されます
+    Change: |-
+      変更前　{old}
+      変更後　{new}
+    Keep editing: 編集を続ける
+    Save changes: 保存する
+    Discard changes: 変更を破棄
+
+  Match:
+    Back: 戻る
+    Match: "同名の曲が見つかりました。「{title}」をご確認ください。"
+    Check link: 関連付けを確認
+    Back up separately: 別の作品として保存
+
+  ManageCovers:
+    Back to song: 曲に戻る
+    Current cover: 現在のカバー
+    CoverCount: "{count} 枚"
+    Back: 戻る
+    Manage covers: カバー管理
+    Suno covers: Suno のカバー
+    Local covers: ローカルのカバー
+    Add cover: カバーを追加
+    Set as cover: カバーに設定
+    Open image: 元の画像を開く
+    Open folder: フォルダーを開く
+
+  Download:
+    Back: 戻る
+    DownloadConfirm: |-
+      「{title}」のロック解除には Suno のダウンロード回数を 1 回消費します。{format} で保存しますか？
+    ConfirmDownload: 1 回分を使ってダウンロード
+
+  Compare:
+    Back: 戻る
+    Compare changes: 変更を比較
+    Title: 曲名
+    Compare: |-
+      ローカル　{local}
+      クラウド　{remote}
+    AdoptCloud: 確認してクラウドの内容を反映
+    CompareMedia: "カバー　{cover}　同期歌詞　{lyrics}"
+    Back up: バックアップ
+
+    Cover:
+      Update available: 更新あり
+      Unavailable: 比較不可
+      Unchanged: 変更なし
+      Not backed up: 未保存
+      Backed up: 保存済み
+
+    Lyrics:
+      Update available: 更新あり
+      Unavailable: 比較不可
+      Unchanged: 変更なし
+      Not backed up: 未保存
+      Backed up: 保存済み
+
+  Export:
+    Back: 戻る
+    Export: "{count} 曲を書き出す　{format}"
+    Website: サイト
+    PublishWarning: |-
+      作品、公開項目、出力先を確認してください。音声には元のタグが含まれる場合があります。公開フォルダーに保存するとすぐに公開される可能性があります。
+    ConfirmFields: 作品と項目を確認しました
+    ChooseDestination: 出力先を選んで書き出す
+    OutputFolder: 出力先を選択
+
+    Fields:
+      Title: 曲名
+      Created: 作成日
+      Caption: キャプション
+      Lyrics: 歌詞
+      Clean lyrics: 歌詞本文
+      Style: スタイル
+      Excluded styles: 除外スタイル
+      Note: メモ
+      Suno ID: Suno ID
+      Current cover: 現在のカバー
+      Other covers: 他のカバー
+      Audio: 音声
+      Lyric timing: 歌詞の同期情報
+
+  Disconnect:
+    Back: 戻る
+    DisconnectConfirm: この端末の連携を解除しますか？認証情報は削除されますが、保存済みの作品は残ります。
+    Disconnect: 連携を解除
+
+Notification:
+  Library:
+    Updated: "一覧を更新しました。クラウドに {count} 曲あります"
+    CacheFailed: "一覧を更新しましたが、キャッシュを保存できませんでした。{error}"
+    ApplyListFirst: 先に新しい一覧を反映してください
+    OpenLibraryFailed: ライブラリを開けません
+    AlreadyRunning: このフォルダーではすでに Sunohozen が起動しています。
+    SavedReloadFailed: 保存しましたが、ライブラリを再読み込みできませんでした。編集を続ける前にアプリを再起動してください。
+    ReadLibraryFailed: ライブラリを読み込めません
+    ChangesSaved: 変更を保存しました
+    SongAdded: ローカルに曲を追加しました
+    DuplicateSong: 同じ Suno ID の作品があるため、変更を保存せず既存の作品を開きました
+    SongNotFound: 曲が見つかりません
+
+  Account:
+    ReconnectAndRetry: Suno に接続してから再度お試しください
+    ConnectFirst: 先に Suno に接続してください
+    Disconnected: この端末の連携を解除しました
+    AuthorizationExpired: 認証が切れました。設定から再接続してください
+    RateLimited: しばらく待ってから再度お試しください
+    SignInFailed: Suno にログインできませんでした
+
+  Family:
+    FamilySaved: グループを保存しました
+    ReselectSongs: ローカルの曲を選択し直してください
+
+  Backup:
+    BackupFirst: 先に作品情報をバックアップしてください
+    MetadataSaved: 作品情報を保存しました。音源は未ダウンロードです
+
+  Download:
+    AudioSaved: 音声を保存しました。
+    ExistingAudio: 音声は保存済みです。ダウンロードをスキップしました。
+    M4aUnavailable: 現在の接続では M4A を取得できません。環境設定で別の形式を選んでください。
+    FormatUnavailable: この曲は選択した形式でダウンロードできません。
+    InvalidAudio: 音声の検証に失敗したため、ファイルを保存しませんでした。
+    FlacSaved: FLAC を保存し、復号した音声と WAV の一致を確認しました
+    ExistingFlac: FLAC は保存済みのためダウンロードをスキップしました
+    NoCredits: ダウンロード残数がありません
+    DailyLimit: 本日のダウンロード上限に達しました
+    CheckUnlock: ロック解除を確認できません。残数を確認してください
+    WavUnavailable: この曲は WAV ダウンロードに対応していません
+    DownloadInterrupted: ダウンロードが中断されました。ロック解除の状態を確認してください
+
+  Playback:
+    SeekFailed: この音源では再生位置を変更できません
+    OutputLost: 音声出力が停止しました。再生を押すと、この位置から再試行します。
+    NoAudioDevice: 使用できるオーディオデバイスがありません
+    PlaybackFailed: 音源を再生できません
+    ReadAudioFailed: 音源を読み込めません
+    DecodeAudioFailed: 音源をデコードできません
+    InvalidTime: 時刻が無効です
+
+  Settings:
+    SaveSettingsFailed: 設定を保存できません
+    InvalidSettings: 設定が無効です
+
+  Operation:
+    InvalidOperation: 無効な操作です
+
+LibraryHealth:
+  Verify audio: 音声を全件検証
+  Cancel: キャンセル
+  Verified: "{count} 件の音声ファイルを最後までデコードできました。音声と同期データは任意です。"
+  Audio verification failed: 音声のデコードまたは整合性の確認に失敗しました
+  Previous: 前へ
+  Next: 次へ
+  Library health: ライブラリのチェック
+  Back: 戻る
+  Scan again: 再チェック
+  Scanning…: チェック中…
+  Summary: "ローカル {songs} 曲 · {families} ファミリー · 確認項目 {count} 件"
+  Scope: ファイルは変更しません。音声と歌詞の同期データは任意です。音声は読み取り可否とファイルサイズのみ確認します。
+  Read or relationship error: 読み込みエラーまたはファミリーの関連付けに問題があります
+  Duplicate Suno ID: Suno ID の重複
+  Missing cover: カバーなし
+  No synced lyrics: 同期歌詞なし
+  No local audio: ローカル音声なし
+  Unreadable audio: 音声ファイルが空か、読み取れません

@@ -129,7 +129,13 @@ impl Library {
                     if s.audio.is_none() || !local_cover {
                         s.preview = Some(preview(local_cover));
                     }
-                    states[i] = if !item.differences(s).is_empty() {
+                    states[i] = if s.caption.trim().is_empty()
+                        && item
+                            .metadata
+                            .as_ref()
+                            .and_then(|m| m.caption.as_deref())
+                            .is_some_and(|c| !c.trim().is_empty())
+                    {
                         Status::Changed
                     } else {
                         coverage(s)

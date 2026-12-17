@@ -45,7 +45,7 @@ fn values(s: &Song) -> Values {
         s.note.clone(),
     ]
 }
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Draft {
     pub uid: String,
     pub original: Values,
@@ -174,7 +174,7 @@ impl Draft {
             ];
             let ok = shared_yaml::open(target)
                 .and_then(|f| {
-                    f.transaction(|tx| {
+                    f.tx(|tx| {
                         for (n, path) in fields.iter().enumerate() {
                             if v[n] == self.original[n] {
                                 continue;

@@ -40,7 +40,8 @@ impl Asset for Preview {
 
 impl Collection {
     pub(super) fn avatar(&self, window: &mut Window, cx: &mut App) -> Avatar {
-        let profile = self.summary.profile.as_ref();
+        let summary = self.summary.borrow();
+        let profile = summary.profile.as_ref();
         let image = profile
             .and_then(|p| p.avatar_url.as_ref())
             .filter(|_| !self.config.offline)
@@ -77,17 +78,19 @@ impl Artwork {
         self.card = true;
         self
     }
+    pub(super) fn image(&self, window: &mut Window, cx: &mut App) -> Option<Arc<RenderImage>> {
+        if let Some(path) = &self.path
+            && let Some(pic) = window.use_asset::<Preview>(&Preview::Local(path.clone()), cx)?
+        {
+            return Some(pic);
+        }
+        window.use_asset::<Preview>(&Preview::Cover(self.remote.clone()?), cx)?
+    }
 }
 impl RenderOnce for Artwork {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let source = match self.path {
-            Some(path) => window.use_asset::<Preview>(&Preview::Local(path), cx),
-            None => Some(None),
-        }
-        .and_then(|local| {
-            local.or_else(|| window.use_asset::<Preview>(&Preview::Cover(self.remote?), cx)?)
-        })
-        .map(ImageSource::from);
+        let source = self.image(window, cx).map(ImageSource::from);
+
         div()
             .relative()
             .size(self.side)

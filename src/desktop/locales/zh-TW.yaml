@@ -1,0 +1,645 @@
+TitleBar:
+  Account:
+    Profile: 個人檔案
+    Reconnect or switch: 重連或切換
+    Disconnect: 解除連結
+
+  Menu:
+    Library health: 作品庫檢查
+    Check for updates: 檢查更新
+    Song families: 作品家族
+    Batch export: 批次匯出
+    Settings: 喜好設定
+    About: 關於
+
+  Window:
+    Minimize: 最小化
+    Maximize: 最大化
+    Restore: 還原
+    Close: 關閉
+
+Home:
+  Filter:
+    All: 全部
+    Online: 線上
+    Backed up: 備份
+    Public: 公開
+    Private: 私人
+    SongCount: "{filter} · {count} 首"
+    Warnings: "{count} 項資料讀取異常"
+
+  Sort:
+    Newest: 新到舊
+    Oldest: 舊到新
+
+  Toolbar:
+    Checking for updates…: 正在檢查更新…
+    Apply list: 套用新清單
+    Working…: 處理中…
+    Song families: 作品家族
+    Add song: 新增歌曲
+
+  Selection:
+    Local songs only: 僅顯示本機作品
+    NoLocalSongs: 請先備份作品，再選取要匯出的歌曲。
+    Selected: "查看已選（{count}）"
+    Cancel: 取消選取
+
+  Card:
+    Play local audio: 播放本機音訊
+    Pause: 暫停
+    Cloud only: 僅雲端
+    Selected: 已選取
+    Select: 選取
+    Update: 可更新
+    Group: 整組
+    VersionCount: "{count} 版"
+
+  Empty:
+    Empty: 尚無作品。請從右上角個人檔案連結 Suno，或使用選單檢查更新。
+    NoMatches: 沒有符合條件的作品
+
+Family:
+  Toolbar:
+    Back to library: 回到書架
+    Apply list: 套用新清單
+    Working…: 處理中…
+    Song families: 作品家族
+
+  Card:
+    Play local audio: 播放本機音訊
+    Pause: 暫停
+
+Song:
+  Toolbar:
+    Back to family: 回到作品家族
+    Back to library: 回到書架
+    Apply list: 套用新清單
+    Working…: 處理中…
+    Edit: 編輯資料
+    Update: 更新
+    Open in Suno: 開啟頁面
+    Back up: 備份
+
+  Overview:
+    Date: "%Y年%m月%d日 %H:%M"
+    Manage covers: 管理封面
+    Caption: 簡介
+    Caption unavailable: 未取得說明
+    No caption: 尚無說明
+    Play: 播放
+    Pause: 暫停
+    Play local audio: 播放本機音訊
+
+  BackupStatus:
+    Timing: 時間軸
+    Cover: 封面
+    Caption: 簡介
+    Lyrics: 歌詞
+    Audio: 音樂
+    Download: 下載
+
+  Download:
+    Download: 下載
+    Preparing: 準備中
+    Connecting: 連線中
+    Downloading: "下載 {percent}%"
+    Encoding: 轉檔中
+    Verifying: 驗證中
+
+  Style:
+    Style: 風格
+    Exclude styles: 反向風格
+    No data: 尚無資料
+    Generation prompt: 生曲提示詞
+
+  ExcludedStyle:
+    No data: 尚無資料
+
+  Information:
+    Details: 作品資訊
+    Hide details: 收起資訊
+
+    Analysis:
+      Analysis: 音樂分析
+      Key: 調性
+      Meter: 拍號
+      Not queried: 尚未查詢
+      AfterBackup: 備份後可查詢
+      Processing: 處理中
+      Complete: 已完成
+      Unavailable: 無法分析
+      No data: 未取得
+
+    Library:
+      Download unlocked: 下載已解鎖
+      Download locked: 下載未解鎖
+      Library: 作品庫
+      Cloud: 雲端
+      Backed up: 已備份
+      Partial backup: 部分備份
+      Local only: 僅本機
+      Changed: 有異動
+      Public: 公開
+      Private: 私人
+      Unknown: 未知
+      Liked: 已喜歡
+      ExportHistory: 曾下載或匯出
+      Remix allowed: 允許重混
+
+      LikedValue:
+        "Yes": 是
+        "No": 否
+
+      ExportValue:
+        "Yes": 是
+        "No": 否
+
+      RemixValue:
+        "Yes": 是
+        "No": 否
+
+    Settings:
+      Settings: 生成設定
+      Model: 模型
+      Max: Max
+      Vocals: 人聲
+      Type: 類型
+
+      MaxValue:
+        "Yes": 是
+        "No": 否
+
+    Parameters:
+      Parameters: 生成參數
+      Weirdness: 發散度
+      Style influence: 風格影響
+      Audio influence: 音訊影響
+      Variety: 多樣性
+
+    Status:
+      Status: 作品狀態
+      Generation: 生成
+      Origin: 來源類別
+      Instrumental: 純音樂
+      Pending release: 待發布
+
+      InstrumentalValue:
+        "Yes": 是
+        "No": 否
+
+      ReleaseValue:
+        "Yes": 是
+        "No": 否
+
+    Sources:
+      Source links: 官方來源
+      Cover: 翻唱
+      Extension: 延伸
+      Mashup: 混搭
+      Reference: 參考
+      Not checked: 尚未核對
+      Matches parent: 與手動上層一致
+      IndirectRelation: 同家族，非直接上層
+      Different family: 未在同一家族
+      NoSources: 未提供來源關係
+      Not in library: 作品庫未收錄
+      Family: "手動家族　{title}　共 {count} 首"
+
+    Structure:
+      Structure: 結構摘要
+      Duration: 長度
+      Beats: 節拍
+      Sections: 段落
+      Song sections: 樂曲段落
+
+    Features:
+      Features: 特徵
+      Total: " … 共 {count} 項"
+
+    Tags:
+      vocal: 人聲
+      content: 內容
+      genre: 曲風
+      instrument: 樂器
+      Tags: 標籤
+      Total: " … 共 {count} 項"
+
+    Notes:
+      Notes: 資料說明
+      Hint: "— 表示未提供。生成參數採官方原值，官方來源只供核對。"
+
+  Lyrics:
+    Lyrics: 歌詞
+    LyricsHint: 拖曳選取 · 雙擊跳播
+    Synced lyrics: 查看同步歌詞
+    Original lyrics: 查看原始歌詞
+    Update timing: 更新時間軸
+    NoId: 缺少 Suno ID，無法取得時間軸
+    OldTiming: 只有舊版時間軸。更新後即可逐字同步，雙擊歌詞跳轉。
+    NoTiming: 尚無官方時間軸。更新後即可逐字同步，雙擊歌詞跳轉。
+    NoLyrics: 尚無已保存的歌詞
+
+  Note:
+    Note: 創作筆記
+    Edit note: 編輯筆記
+
+Player:
+  Track:
+    Open song: 開啟作品
+
+  Playback:
+    Previous: 上一首
+    Play or pause: 播放或暫停
+    Next: 下一首
+    Playback position: 播放進度
+
+  Order:
+    In order: 順序
+    Shuffle: 亂序
+
+  Repeat:
+    Repeat off: 不循環
+    Repeat all: 全部循環
+    Repeat one: 單曲循環
+
+  Volume:
+    Volume: 音量
+
+  VolumeSlider:
+    Volume: 音量
+
+  Menu:
+    More: 更多
+
+Profile:
+  Toolbar:
+    Back to family: 回到作品家族
+    Back to library: 回到書架
+    Back: 返回
+    Apply list: 套用新清單
+    Working…: 處理中…
+
+  Account:
+    ProfileCache: 個人檔案 · 本機快取
+    ConnectAccount: 連結或切換 Suno
+
+  Credits:
+    Usage: "生成 {credits}　下載 {downloads}　視覺 {visuals}"
+    Plan: "方案　{plan}　續訂日　{date}"
+
+  Permissions:
+    PermissionsTitle: 連結時請求的權限
+    ApiAccess: 存取 Suno 基礎 API
+    ReadLibrary: 讀取作品庫、歌曲資料與歌詞
+    SearchLibrary: 搜尋作品庫
+    ReadProfile: 讀取帳號資訊
+    RenewAccess: 維持登入並更新授權
+    DownloadPermission: 下載作品，扣額度前逐首確認
+
+Settings:
+  Audio:
+    Downloads: 下載
+    Default audio format: 預設保存格式
+    M4aHint: 僅在 Suno API 提供 M4A 時可下載。
+
+  Back: 返回
+
+  Player:
+    Playback: 播放
+    Player cover: 播放列封面
+    Artwork: 專輯封面
+    Turntable: 黑膠唱片機
+
+  Layout:
+    Appearance: 外觀
+    Songs per row: 書架每列作品數
+    Auto: 自動
+
+  Account:
+    ConnectAccount: 連結或切換 Suno
+
+  Permissions:
+    ApiAccess: 存取 Suno 基礎 API
+    ReadLibrary: 讀取作品庫、歌曲資料與歌詞
+    SearchLibrary: 搜尋作品庫
+    ReadProfile: 讀取帳號資訊
+    RenewAccess: 維持登入並更新授權
+    DownloadPermission: 下載作品，扣額度前逐首確認
+    Not granted: 未授權
+
+About:
+  Toolbar:
+    Back to family: 回到作品家族
+    Back to library: 回到書架
+    Back: 返回
+    Apply list: 套用新清單
+    Working…: 處理中…
+
+  Description:
+    Tagline: 為每一份創作，留下完整的記憶。
+    Summary: 備份作品資料、歌詞、封面與分析。音訊需另行下載。
+    Disclaimer: |-
+      Sunohozen 為獨立開發的非官方開源軟體，與 Suno Inc. 無隸屬、合作、贊助或背書關係。
+    Trademark: Suno 為 Suno Inc. 的商標。MIT 授權不包含第三方商標權。
+
+Families:
+  Toolbar:
+    Back: 返回
+    Song families: 作品家族
+  Tree:
+    Search: 搜尋
+    Unassigned: 未加入家族
+    Families: 作品家族
+    Language: 語言
+    Style: 風格
+    Root song: 主作品
+    NoMatches: 沒有符合的本機作品
+  Change:
+    Add members: 加入成員
+    Edit version: 編輯版本資訊
+    Remove from family: 移出家族
+    Current parent: 目前上層
+    Branch: 這個分支共 {count} 首，會一起移動並保留彼此的關係。
+    Version name: 版本名稱
+    Language: 語言版
+    Style: 風格版
+    Detach: 只解除與目前上層的關係。所有作品檔案都會保留。
+    Confirm removal: 確認移出
+    Confirm: 確定
+    Cancel: 取消
+    Search: 搜尋作品
+    Unassigned: 未加入家族
+    Families: 作品家族
+    Add: 加入
+    Remove: 取消加入
+    Pending: 待加入
+    NoMatches: 沒有符合條件的作品
+    Total: 共 {count} 首
+    LabelHint: 請為每個版本填寫 1 至 80 字的名稱。
+  Preview:
+    ChooseSong: 選擇作品即可預覽。
+    Play: 播放
+    Pause: 暫停
+    Add members: 加入成員
+    Edit version: 編輯版本資訊
+    Remove from family: 移出家族
+    Unassigned: 未加入家族
+    Local relationship: 本機家族關係
+    Model: 模型
+    Style: 風格
+    Suno sources: Suno 官方來源
+    Lyrics: 歌詞
+  Sources:
+    Cover: 翻唱
+    Extension: 延伸
+    Mashup: 混搭
+    Reference: 參考
+    Not checked: 尚未核對
+    Matches parent: 與手動上層一致
+    IndirectRelation: 同家族，非直接上層
+    Different family: 未在同一家族
+    NoSources: 未提供來源關係
+    Not in library: 作品庫未收錄
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SelectedSongs:
+  Back: 返回
+  Selected: "已選 {count} 首"
+  Export: 匯出
+  Save Markdown: 另存 Markdown
+  Publish site: 佈署網站
+  Clear selection: 清除選取
+
+Dialog:
+  Welcome:
+    Back: 返回
+    Welcome: 歡迎使用 Sunohozen
+    WelcomeHint: 連結 Suno 可查看雲端清單。備份與下載由你逐首決定。
+    Connect to Suno: 連結 Suno
+    Use offline: 僅使用本機
+
+  AddSong:
+    Back: 返回
+    Song details: 作品資料
+    Title: 歌名
+    Created: 建立日期
+    Suno ID: Suno ID
+    Description: 說明
+    Style: Style
+    Excluded styles: 負向 Style
+    Full lyrics: 完整歌詞
+    Review changes: 核對變更
+    ReviewHint: 核對變更 · 儲存後會更新本機作品
+    Change: |-
+      原內容　{old}
+      新內容　{new}
+    Keep editing: 繼續編輯
+    Save changes: 確認儲存
+    Discard changes: 確認放棄變更
+
+  EditSong:
+    Back: 返回
+    Song details: 作品資料
+    Title: 歌名
+    Created: 建立日期
+    Suno ID: Suno ID
+    Locked: "Suno ID　{id}（已鎖定）"
+    Description: 說明
+    Style: Style
+    Excluded styles: 負向 Style
+    Full lyrics: 完整歌詞
+    Review changes: 核對變更
+    ReviewHint: 核對變更 · 儲存後會更新本機作品
+    Change: |-
+      原內容　{old}
+      新內容　{new}
+    Keep editing: 繼續編輯
+    Save changes: 確認儲存
+    Discard changes: 確認放棄變更
+
+  EditNote:
+    Back: 返回
+    Edit note: 編輯 Note
+    Note: Note
+    Review changes: 核對變更
+    ReviewHint: 核對變更 · 儲存後會更新本機作品
+    Change: |-
+      原內容　{old}
+      新內容　{new}
+    Keep editing: 繼續編輯
+    Save changes: 確認儲存
+    Discard changes: 確認放棄變更
+
+  Match:
+    Back: 返回
+    Match: "找到同名本機作品，請核對「{title}」"
+    Check link: 核對連結
+    Back up separately: 另建備份
+
+  ManageCovers:
+    Back to song: 返回作品
+    Current cover: 目前封面
+    CoverCount: "{count} 張"
+    Back: 返回
+    Manage covers: 管理封面
+    Suno covers: Suno 封面
+    Local covers: 本機封面
+    Add cover: 新增封面
+    Set as cover: 設為目前封面
+    Open image: 開啟原圖
+    Open folder: 開啟資料夾
+
+  Download:
+    Back: 返回
+    DownloadConfirm: |-
+      解鎖「{title}」將扣除 1 次 Suno 下載額度。要保存為 {format} 嗎？
+    ConfirmDownload: 確認扣除 1 次並下載
+
+  Compare:
+    Back: 返回
+    Compare changes: 比對更新
+    Title: 歌名
+    Compare: |-
+      本機　{local}
+      雲端　{remote}
+    AdoptCloud: 核對後採用雲端內容
+    CompareMedia: "封面　{cover}　動態歌詞　{lyrics}"
+    Back up: 備份
+
+    Cover:
+      Update available: 可更新
+      Unavailable: 無法比對
+      Unchanged: 相同
+      Not backed up: 待備份
+      Backed up: 已備份
+
+    Lyrics:
+      Update available: 可更新
+      Unavailable: 無法比對
+      Unchanged: 相同
+      Not backed up: 待備份
+      Backed up: 已備份
+
+  Export:
+    Back: 返回
+    Export: "輸出 {count} 首作品　{format}"
+    Website: 網站
+    PublishWarning: 請核對作品、公開欄位與輸出位置。音訊可能含原始標籤，輸出至公開目錄可能立即公開。
+    ConfirmFields: 已確認作品及欄位
+    ChooseDestination: 選擇位置並輸出
+    OutputFolder: 選擇輸出位置
+
+    Fields:
+      Title: 歌名
+      Created: 建立日期
+      Caption: 簡介
+      Lyrics: 歌詞
+      Clean lyrics: 乾淨歌詞
+      Style: Style
+      Excluded styles: 負向 Style
+      Note: Note
+      Suno ID: Suno ID
+      Current cover: 目前封面
+      Other covers: 備選封面
+      Audio: 音訊
+      Lyric timing: 同步時間軸
+
+  Disconnect:
+    Back: 返回
+    DisconnectConfirm: 解除本機連結？會移除本機授權，已保存的作品會保留。
+    Disconnect: 確認解除連結
+
+Notification:
+  Library:
+    Updated: "已更新清單，共 {count} 首雲端作品"
+    CacheFailed: "已更新清單，快取未保存。{error}"
+    ApplyListFirst: 請先套用新清單，再進行作品操作
+    OpenLibraryFailed: 無法開啟作品庫
+    AlreadyRunning: 此資料夾的 Sunohozen 已在執行中。
+    SavedReloadFailed: 已儲存，但無法重新載入作品庫。請重新開啟程式後再編輯。
+    ReadLibraryFailed: 無法讀取作品庫
+    ChangesSaved: 已保存本機變更
+    SongAdded: 已新增本機作品
+    DuplicateSong: 已有相同 Suno ID，已開啟原作品，未寫入變更
+    SongNotFound: 找不到作品
+
+  Account:
+    ReconnectAndRetry: 請先連結 Suno，再回到作品重試
+    ConnectFirst: 請先連結 Suno
+    Disconnected: 已解除本機連結
+    AuthorizationExpired: 授權已失效，請從設定重新連結
+    RateLimited: 查詢過於頻繁，請稍後再試
+    SignInFailed: 無法完成 Suno 登入
+
+  Family:
+    FamilySaved: 已保存家族
+    ReselectSongs: 請重新選取本機作品
+
+  Backup:
+    BackupFirst: 請先備份作品資料
+    MetadataSaved: 已備份作品資料，尚未下載音訊
+
+  Download:
+    AudioSaved: 已保存音訊。
+    ExistingAudio: 已有音訊，已略過下載。
+    M4aUnavailable: 目前 Suno 連線未提供 M4A，請在喜好設定選擇其他格式。
+    FormatUnavailable: 此作品不支援所選下載格式。
+    InvalidAudio: 音訊驗證失敗，未保存檔案。
+    FlacSaved: 已保存 FLAC，解碼後音訊與 WAV 一致
+    ExistingFlac: 已有官方 FLAC，未重複下載
+    NoCredits: 下載額度已用完
+    DailyLimit: 已達今日下載上限
+    CheckUnlock: 尚未確認解鎖，請檢查額度
+    WavUnavailable: 此作品不支援 WAV 下載
+    DownloadInterrupted: 下載中斷，請先確認解鎖狀態
+
+  Playback:
+    SeekFailed: 此音訊無法跳轉
+    OutputLost: 音訊輸出中斷。按下播放可從目前位置重試。
+    NoAudioDevice: 找不到可用的音訊裝置
+    PlaybackFailed: 無法播放音訊
+    ReadAudioFailed: 無法讀取音訊
+    DecodeAudioFailed: 無法解碼音訊
+    InvalidTime: 無效時間
+
+  Settings:
+    SaveSettingsFailed: 設定儲存失敗
+    InvalidSettings: 設定無效
+
+  Operation:
+    InvalidOperation: 無效操作
+
+LibraryHealth:
+  Verify audio: 完整檢查音訊
+  Cancel: 取消
+  Verified: "已成功解碼 {count} 個音訊檔。音訊和時間軸為選用項目。"
+  Audio verification failed: 音訊解碼或完整性檢查失敗
+  Previous: 上一頁
+  Next: 下一頁
+  Library health: 作品庫檢查
+  Back: 返回
+  Scan again: 重新檢查
+  Scanning…: 檢查中…
+  Summary: "本機 {songs} 首 · {families} 個家族 · {count} 項提示"
+  Scope: 僅檢查，不修改檔案。音訊和時間軸為選用項目，音訊僅檢查可讀性與檔案大小。
+  Read or relationship error: 資料讀取或家族關係異常
+  Duplicate Suno ID: Suno ID 重複
+  Missing cover: 缺少封面
+  No synced lyrics: 無同步歌詞
+  No local audio: 無本機音訊
+  Unreadable audio: 音訊無法讀取或檔案為空

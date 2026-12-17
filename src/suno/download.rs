@@ -1,87 +1,11 @@
 use super::*;
-use std::{path::Path, process::Command};
+use crate::settings::AudioFormat;
+use std::path::Path;
 use tempfile::NamedTempFile;
+mod flac;
 
-fn ffmpeg(bin: &Path) -> Command {
-    let mut c = Command::new(bin);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        c.creation_flags(0x08000000);
-    }
-    c.args([
-        "-nostdin",
-        "-v",
-        "error",
-        "-xerror",
-        "-protocol_whitelist",
-        "file,pipe",
-    ]);
-    c
-}
-fn convert(
-    bin: &Path,
-    wav: &Path,
-    target: &Path,
-    progress: &impl Fn(String),
-) -> Result<(), String> {
-    let tmp = NamedTempFile::new_in(target.parent().ok_or("找不到音訊資料夾")?)
-        .map_err(|_| "無法建立轉檔暫存")?;
-    let run = ffmpeg(bin)
-        .args(["-f", "wav", "-i"])
-        .arg(wav)
-        .args([
-            "-map",
-            "0:a:0",
-            "-map_metadata",
-            "-1",
-            "-c:a",
-            "flac",
-            "-compression_level",
-            "12",
-            "-f",
-            "flac",
-            "-y",
-        ])
-        .arg(tmp.path())
-        .output()
-        .map_err(|_| "無法啟動 FFmpeg")?;
-    if !run.status.success() {
-        return Err("WAV 轉檔失敗".into());
-    }
-    progress("驗證中".into());
-    let hash = |file: &Path, fmt: &str| -> Result<Vec<u8>, String> {
-        let r = ffmpeg(bin)
-            .args(["-f", fmt, "-i"])
-            .arg(file)
-            .args([
-                "-map",
-                "0:a:0",
-                "-c:a",
-                "pcm_s32le",
-                "-f",
-                "hash",
-                "-hash",
-                "sha256",
-                "pipe:1",
-            ])
-            .output()
-            .map_err(|_| "音訊驗證失敗")?;
-        if !r.status.success() || !r.stdout.starts_with(b"SHA256=") {
-            return Err("音訊驗證失敗".into());
-        }
-        Ok(r.stdout)
-    };
-    if hash(wav, "wav")? != hash(tmp.path(), "flac")? {
-        return Err("無法無損保存此 WAV，已中止".into());
-    }
-    tmp.as_file().sync_all().map_err(|_| "寫入失敗")?;
-    tmp.persist_noclobber(target)
-        .map_err(|_| "無法保存 FLAC，既有檔案保留")?;
-    Ok(())
-}
-fn request(id: &str, confirm: bool) -> Value {
-    let mut a = json!({"id":id,"format":"wav"});
+fn request(id: &str, format: AudioFormat, confirm: bool) -> Value {
+    let mut a = json!({"id":id,"format":format.source()});
     if confirm {
         a["confirm"] = json!(true);
     }
@@ -96,13 +20,24 @@ impl Session {
         let reply = self.invoke("audio-download", json!({"id":id,"format":"mp3"}))?;
         check_reply(&reply)
     }
-    fn wav_url(&mut self, id: &str, confirm: bool) -> Result<Option<String>, String> {
+    fn audio_url(
+        &mut self,
+        id: &str,
+        format: AudioFormat,
+        confirm: bool,
+    ) -> Result<Option<String>, String> {
         if !self.available.contains("audio-download") {
             return Err("帳號未提供下載，請至設定重新連結 Suno 並確認下載權限".into());
         }
+        if format == AudioFormat::M4a && !self.m4a_download {
+            return Err("M4aUnavailable".into());
+        }
         for attempt in 0..4 {
             let reply = self
-                .invoke("audio-download", request(id, confirm && attempt == 0))
+                .invoke(
+                    "audio-download",
+                    request(id, format, confirm && attempt == 0),
+                )
                 .map_err(|message| {
                     if confirm {
                         format!("{message}。解鎖結果未確認，請先檢查額度，不會自動重送")
@@ -122,45 +57,42 @@ impl Session {
             }
             let url = reply["url"]
                 .as_str()
-                .ok_or("官方未提供 WAV，請確認下載權限")?;
+                .ok_or("官方未提供音訊，請確認下載權限")?;
             return Ok(Some(url.to_owned()));
         }
-        Err("官方仍在準備 WAV，稍後請重新查詢下載".into())
+        Err("官方仍在準備音訊，稍後請重新查詢下載".into())
     }
     pub fn download(
         &mut self,
         dir: &Path,
         id: &str,
+        format: AudioFormat,
         confirm: bool,
         unlocked: &mut Option<bool>,
+        usage_changed: impl FnOnce(super::account::Summary),
         progress: impl Fn(String),
     ) -> Result<(), String> {
-        let bin = crate::paths::root()
-            .map_err(|_| "找不到程式目錄")?
-            .join("Data/Tools/ffmpeg/ffmpeg.exe");
-        if !ffmpeg(&bin)
-            .arg("-version")
-            .output()
-            .is_ok_and(|o| o.status.success())
-        {
-            return Err("缺少 Data/Tools/ffmpeg/ffmpeg.exe，未送出下載".into());
-        }
         let audio = dir.join("audio");
         if !dir.join("song.yaml").is_file() {
             return Err("請先備份作品資料".into());
         }
         std::fs::create_dir_all(&audio).map_err(|_| "無法建立音訊資料夾")?;
-        let target = audio.join("suno.flac");
+        let target = audio.join(format!("suno.{}", format.label().to_ascii_lowercase()));
         if target.exists() {
-            return Err("已有官方 FLAC，未重複下載".into());
+            return Err("ExistingAudio".into());
         }
-        let mut wav = NamedTempFile::new_in(&audio).map_err(|_| "無法建立音訊暫存")?;
+        let mut temp = NamedTempFile::new_in(&audio).map_err(|_| "無法建立音訊暫存")?;
         let client = Client::builder()
             .timeout(Duration::from_secs(300))
             .redirect(Policy::none())
             .build()
             .map_err(|_| "無法建立下載連線")?;
-        let url = self.wav_url(id, confirm)?;
+        let url = self.audio_url(id, format, confirm);
+        // A confirmation can consume credit even when audio preparation or transfer fails.
+        if confirm && let Some(usage) = self.refresh_download_usage() {
+            usage_changed(usage);
+        }
+        let url = url?;
         *unlocked = Some(url.is_some());
         let Some(url) = url else { return Ok(()) };
         progress("連線中".into());
@@ -169,7 +101,7 @@ impl Session {
         let limit = 1024 * 1024 * 1024;
         use std::io::Write;
         if total.is_some_and(|n| n > limit) {
-            return Err("WAV 過大".into());
+            return Err("音訊過大".into());
         }
         let mut buf = vec![0; 128 * 1024];
         let mut len = 0u64;
@@ -183,9 +115,9 @@ impl Session {
             }
             len += n as u64;
             if len > limit {
-                return Err("WAV 過大".into());
+                return Err("音訊過大".into());
             }
-            wav.write_all(&buf[..n]).map_err(|_| "寫入 WAV 失敗")?;
+            temp.write_all(&buf[..n]).map_err(|_| "寫入音訊失敗")?;
             if last.is_none_or(|t: std::time::Instant| t.elapsed() >= Duration::from_millis(100)) {
                 progress(match total.filter(|t| *t > 0) {
                     Some(t) => format!("下載 {}%", (len * 100 / t).min(100)),
@@ -195,15 +127,43 @@ impl Session {
             }
         }
         if total.is_some_and(|n| n != len) {
-            return Err("WAV 傳輸不完整".into());
+            return Err("音訊傳輸不完整".into());
         }
         if !(45..=limit).contains(&len) {
-            return Err("WAV 大小異常".into());
+            return Err("音訊大小異常".into());
         }
-        progress("轉檔中".into());
-        convert(&bin, wav.path(), &target, &progress)?;
-        Ok(())
+        save_audio(temp, &target, format, &progress)
     }
+}
+
+fn save_audio(
+    temp: NamedTempFile,
+    target: &Path,
+    format: AudioFormat,
+    progress: &impl Fn(String),
+) -> Result<(), String> {
+    if format == AudioFormat::Flac {
+        progress("轉檔中".into());
+        return flac::convert(temp.path(), target, progress);
+    }
+    progress("驗證中".into());
+    let mut head = [0; 12];
+    std::fs::File::open(temp.path())
+        .and_then(|mut file| file.read_exact(&mut head))
+        .map_err(|_| "InvalidAudio")?;
+    let valid = match format {
+        AudioFormat::Wav => head.starts_with(b"RIFF") && &head[8..] == b"WAVE",
+        AudioFormat::M4a => &head[4..8] == b"ftyp",
+        AudioFormat::Mp3 => head.starts_with(b"ID3") || (head[0] == 0xff && head[1] & 0xe6 == 0xe2),
+        AudioFormat::Flac => unreachable!(),
+    };
+    if !valid || crate::audio_check::verify(temp.path(), &|| false).is_err() {
+        return Err("InvalidAudio".into());
+    }
+    temp.as_file().sync_all().map_err(|_| "寫入音訊失敗")?;
+    temp.persist_noclobber(target)
+        .map_err(|_| "無法保存音訊，既有檔案保留")?;
+    Ok(())
 }
 
 const NEED_DOWNLOAD: &str =
@@ -222,7 +182,8 @@ pub(super) fn failure(result: &Value) -> &'static str {
         ("daily_limit_exceeded", "已達今日下載上限"),
         ("rate_limited", "查詢過於頻繁，請稍後再試"),
         ("invalid_asset", "Suno 找不到可下載的作品"),
-        ("format_unsupported", "此作品不支援 WAV 下載"),
+        ("format_unsupported", "FormatUnavailable"),
+        ("invalid_format", "FormatUnavailable"),
         ("no_permission", "目前帳號無權下載這首作品"),
         (
             "insufficient_scope",

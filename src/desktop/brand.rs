@@ -48,7 +48,8 @@ pub(super) fn title() -> Div {
         .child(lettering(env!("CARGO_BIN_NAME"), 16.))
 }
 
-pub(super) fn about() -> Div {
+pub(super) fn about(cx: &App) -> Div {
+    let words = lang(cx, "About.Description");
     v_flex().items_center().w_full().py_8().gap_3().text_center()
         .child(icon(104.))
         .child(v_flex().items_center()
@@ -57,10 +58,10 @@ pub(super) fn about() -> Div {
                 .child(concat!("- ",env!("CARGO_BIN_NAME")," -"))))
         .child(div().text_sm().text_color(rgb(0xb0c4d9))
             .child(concat!("v",env!("CARGO_PKG_VERSION"),"  ·  MIT License")))
-        .child(div().mt_3().child("為每一份創作，留下完整的記憶。"))
+        .child(div().mt_3().child(words.key("Tagline","Keep the story behind every song.")))
         .child(div().text_sm().text_color(rgb(0xc6d6e7))
-            .child("備份作品資料、歌詞、封面與分析。音訊需另行下載。"))
+            .child(words.key("Summary","Back up song details, lyrics, covers and analysis. Download audio separately.")))
         .child(v_flex().mt_6().gap_1().text_sm().text_color(rgb(0xa6b6c9))
-            .child("Sunohozen 為獨立開發的非官方開源軟體，與 Suno Inc. 無隸屬、合作、贊助或背書關係。")
-            .child("Suno 為 Suno Inc. 的商標。MIT 授權不包含第三方商標權。"))
+            .child(words.key("Disclaimer","Sunohozen is an independent open-source app. It is not affiliated with, sponsored by or endorsed by Suno Inc."))
+            .child(words.key("Trademark","Suno is a trademark of Suno Inc. The MIT license does not grant trademark rights.")))
 }
